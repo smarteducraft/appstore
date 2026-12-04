@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 반 앱스토어</title>
+<script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --bg: #F5F5F7;
+    --card: #FFFFFF;
+    --ink: #1D1D1F;
+    --ink-2: #3A3A3C;
+    --muted: #86868B;
+    --line: #E5E5EA;
+    --fill: #EFEFF4;
+    --fill-2: #E5E5EA;
+    --blue: #0A84FF;
+    --blue-dark: #0071E3;
+    --red: #FF3B30;
+    --green: #34C759;
+    --radius: 20px;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 6px 18px rgba(0, 0, 0, .06);
+    --shadow-hover: 0 2px 4px rgba(0, 0, 0, .05), 0 16px 36px rgba(0, 0, 0, .12);
+    --squircle: 22.5%;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.5; letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.no-scroll { overflow: hidden; }
+  button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+
+  /* ---------- 위쪽 메뉴 막대 ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255, 255, 255, .82);
+    -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px);
+    border-bottom: 1px solid rgba(0, 0, 0, .08);
+  }
+  .topbar-inner { max-width: 1320px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; white-space: nowrap; }
+  .brand-logo { width: 34px; height: 34px; border-radius: 9px; display: block; box-shadow: 0 2px 6px rgba(10, 132, 255, .35); }
+  .search { flex: 1; display: flex; align-items: center; gap: 8px; max-width: 520px; margin-left: auto; position: relative; min-width: 0; }
+  .search .s-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+  .search input {
+    flex: 1; min-width: 0; height: 38px; border: 0; border-radius: 11px; padding: 0 12px 0 36px; font-size: 15px;
+    background: var(--fill); outline: none; transition: box-shadow .15s, background .15s;
+  }
+  .search input:focus { background: #fff; box-shadow: 0 0 0 3px rgba(10, 132, 255, .35); }
+  .search .btn { height: 38px; }
+  @media (max-width: 640px) {
+    .topbar-inner { flex-wrap: wrap; padding: 10px 14px; }
+    .brand { flex: 1; }
+    .search { order: 3; flex-basis: 100%; max-width: none; margin-left: 0; }
+  }
+
+  /* ---------- 버튼 ---------- */
+  .btn {
+    border: 0; border-radius: 999px; padding: 8px 18px; font-size: 15px; font-weight: 700;
+    background: var(--fill); color: var(--blue);
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    white-space: nowrap; text-decoration: none; transition: background .15s, transform .1s, opacity .15s;
+  }
+  .btn:hover { background: var(--fill-2); }
+  .btn:active { transform: scale(.96); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .btn.primary, .btn.accent, .btn.run { background: var(--blue); color: #fff; }
+  .btn.primary:hover, .btn.accent:hover, .btn.run:hover { background: var(--blue-dark); }
+  .btn.url, .btn.lemon, .btn.soft { background: var(--fill); color: var(--blue); }
+  .btn.danger { background: var(--fill); color: var(--red); }
+  .btn.danger.solid { background: var(--red); color: #fff; }
+  .btn.big { padding: 11px 24px; font-size: 16px; }
+  .btn.small { padding: 6px 14px; font-size: 14px; }
+  .icon-btn {
+    border: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--fill); color: var(--muted);
+    display: inline-flex; align-items: center; justify-content: center; flex: none; transition: background .15s, color .15s;
+  }
+  .icon-btn:hover { background: var(--fill-2); color: var(--blue); }
+  .icon-btn svg { width: 16px; height: 16px; }
+  .link-btn { background: none; border: 0; padding: 0; color: var(--blue); font-weight: 600; }
+  .link-btn:hover { text-decoration: underline; }
+
+  /* ---------- 본문 ---------- */
+  main { max-width: 1320px; margin: 0 auto; padding: 22px 20px 40px; }
+  .brand { min-width: 0; }
+  .brand-text { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .brand-title { font-weight: 800; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .brand-count { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .brand-count b { color: var(--blue); font-weight: 800; }
+  .icon-btn.tiny { width: 26px; height: 26px; align-self: center; }
+  .icon-btn.tiny svg { width: 13px; height: 13px; }
+  .badge { background: rgba(52, 199, 89, .14); color: #1E8E3E; font-weight: 700; font-size: 12px; padding: 2px 9px; border-radius: 999px; white-space: nowrap; align-self: center; }
+  @media (max-width: 480px) { .brand-count .pre { display: none; } }
+
+  /* ---------- 오늘의 앱 (카드 2칸 크기) ---------- */
+  .featured {
+    grid-column: span 2; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: center; gap: 18px; padding: 22px 0 22px 24px; border: 0; text-align: left; color: #fff; overflow: hidden;
+    border-radius: var(--radius); box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .featured:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+  .featured:active { transform: scale(.99); }
+  .featured:focus { outline: none; }
+  .featured:focus-visible { box-shadow: 0 0 0 3px rgba(10, 132, 255, .5), var(--shadow-hover); }
+  .featured::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 85% 10%, rgba(255, 255, 255, .28), transparent 45%), radial-gradient(circle at 0% 110%, rgba(0, 0, 0, .18), transparent 50%);
+  }
+  .featured-text { position: relative; z-index: 1; min-width: 0; }
+  .featured-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .06em; opacity: .9; }
+  .featured-title { margin: 4px 0 8px; font-size: clamp(20px, 1.9vw, 26px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .featured-desc { margin: 0 0 14px; font-size: 13.5px; line-height: 1.55; opacity: .92; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; }
+  .featured-app { display: flex; align-items: center; gap: 10px; background: rgba(255, 255, 255, .16); border-radius: 14px; padding: 8px 10px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .featured-app .meta { flex: 1; min-width: 0; }
+  .featured-app .t { font-weight: 800; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .featured-app .s { font-size: 12px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .featured-app .app-icon { width: 36px; height: 36px; font-size: 16px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .5); }
+  .get-pill { background: #fff; color: var(--blue); font-weight: 800; font-size: 13px; padding: 5px 14px; border-radius: 999px; flex: none; }
+  .window { position: relative; z-index: 1; background: #fff; border-radius: 10px 0 0 10px; overflow: hidden; box-shadow: 0 16px 40px rgba(0, 0, 0, .28); transform: rotate(-2deg); transform-origin: left center; }
+  .window-bar { display: flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; background: #F2F2F5; border-bottom: 1px solid #E5E5EA; }
+  .window-bar i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+  .window-bar span { margin-left: 8px; height: 10px; flex: 1; max-width: 120px; border-radius: 4px; background: #E5E5EA; }
+  .window .thumb, .window .thumb-ph { aspect-ratio: 4 / 3; }
+  @media (max-width: 459px) { .featured { grid-column: span 1; } }
+  @media (max-width: 560px) { .featured { grid-template-columns: 1fr; padding: 20px; } .window { display: none; } }
+
+  /* ---------- 앱 아이콘 ---------- */
+  .app-icon {
+    flex: none; width: 52px; height: 52px; border-radius: var(--squircle); position: relative; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 24px; text-shadow: 0 1px 3px rgba(0, 0, 0, .2);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06), 0 1px 3px rgba(0, 0, 0, .1);
+  }
+  .app-icon::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 55%); }
+  .app-icon.lg { width: 112px; height: 112px; font-size: 52px; }
+  .app-icon.md { width: 44px; height: 44px; font-size: 20px; }
+
+  /* ---------- 섹션 ---------- */
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .section-head h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+  .result-info { color: var(--muted); font-size: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .result-info strong { color: var(--ink); }
+
+  /* ---------- 앱 타일 ---------- */
+  .grid { display: grid; gap: 20px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  @media (max-width: 1199px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 699px)  { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+  @media (max-width: 459px)  { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    position: relative; display: flex; flex-direction: column; gap: 12px; text-align: left; padding: 12px 12px 14px;
+    border: 0; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .card:hover, .card:focus-visible { transform: translateY(-4px); box-shadow: var(--shadow-hover); outline: none; }
+  .card:focus-visible { box-shadow: 0 0 0 3px rgba(10, 132, 255, .45), var(--shadow-hover); }
+  .card:active { transform: scale(.98); }
+  .card.is-hidden { opacity: .55; }
+  .shot { position: relative; border-radius: 13px; overflow: hidden; background: var(--fill); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05); }
+  .thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+  .thumb-ph { width: 100%; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; }
+  .thumb-ph .app-icon { width: 34%; height: auto; aspect-ratio: 1; font-size: clamp(22px, 3vw, 40px); }
+  .tag-hidden { position: absolute; top: 8px; left: 8px; background: rgba(0, 0, 0, .65); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .card-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .card-meta { flex: 1; min-width: 0; }
+  .card-title { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-author { margin: 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .open-pill { flex: none; background: var(--fill); color: var(--blue); font-weight: 800; font-size: 13px; padding: 5px 14px; border-radius: 999px; }
+  .card-desc {
+    margin: 0; font-size: 13.5px; color: var(--ink-2);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.9em;
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .card-foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .new-label { color: var(--blue); font-weight: 800; letter-spacing: .04em; }
+  .chip { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--fill); color: var(--ink-2); }
+  .dot-sep::before { content: "·"; margin: 0 2px; }
+
+  .skeleton { pointer-events: none; }
+  .skeleton .thumb-ph, .skeleton .sk-line, .skeleton .app-icon {
+    background: linear-gradient(90deg, #EEEEF2 25%, #F7F7FA 50%, #EEEEF2 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; box-shadow: none;
+  }
+  .skeleton .app-icon::after { display: none; }
+  .sk-line { height: 12px; border-radius: 6px; margin: 5px 0; }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+  .empty { grid-column: 1 / -1; text-align: center; padding: 56px 20px; background: var(--card); border-radius: 24px; box-shadow: var(--shadow); }
+  .empty .empty-icon { width: 88px; height: 88px; margin: 0 auto 6px; display: block; }
+  .empty h3 { margin: 8px 0 4px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; word-break: keep-all; }
+  .empty p { margin: 0 0 20px; color: var(--muted); font-size: 15px; word-break: keep-all; }
+
+  /* ---------- 페이지 ---------- */
+  .pager { display: flex; justify-content: center; gap: 6px; margin: 34px 0 8px; flex-wrap: wrap; }
+  .pager button { min-width: 40px; height: 40px; border-radius: 999px; border: 0; background: var(--card); box-shadow: var(--shadow); font-weight: 700; font-size: 15px; padding: 0 14px; color: var(--ink); transition: background .15s, color .15s; }
+  .pager button:hover:not(:disabled) { color: var(--blue); }
+  .pager button.current { background: var(--blue); color: #fff; }
+  .pager button:disabled { opacity: .4; cursor: default; }
+  .pager .dots { align-self: center; color: var(--muted); padding: 0 4px; }
+
+  footer { text-align: center; padding: 8px 20px 44px; color: var(--muted); font-size: 13px; }
+  footer .link-btn { color: var(--muted); font-weight: 600; font-size: 13px; }
+  footer .link-btn:hover { color: var(--blue); }
+
+  /* ---------- 모달 ---------- */
+  .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .38); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 100; animation: fadeIn .18s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal-box {
+    position: relative; background: var(--card); border-radius: 26px; width: 100%; max-width: 560px;
+    max-height: calc(100vh - 40px); overflow: auto; padding: 28px; box-shadow: 0 30px 80px rgba(0, 0, 0, .3);
+    animation: sheet .28s cubic-bezier(.2, .9, .3, 1);
+  }
+  @keyframes sheet { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+  .modal-box.wide { max-width: 900px; }
+  .modal-box.small { max-width: 400px; }
+  .modal-box h2 { margin: 0 0 16px; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; padding-right: 40px; }
+  .close-x { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--fill); color: var(--muted); font-size: 20px; line-height: 1; z-index: 3; }
+  .close-x:hover { background: var(--fill-2); color: var(--ink); }
+  .dialog-msg { margin: -6px 0 14px; color: var(--muted); word-break: keep-all; }
+  .modal-box.small .form-actions .btn { flex: 1; }
+
+  /* 폼 */
+  .sheet { background: var(--bg); }
+  .form-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; }
+  @media (max-width: 760px) { .form-grid { grid-template-columns: 1fr; } }
+  .group-label { font-size: 13px; font-weight: 700; color: var(--muted); margin: 0 4px 6px; letter-spacing: .02em; }
+  .group { background: var(--card); border-radius: 16px; padding: 14px 16px 2px; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04); }
+  .field { display: block; margin-bottom: 14px; }
+  .field-label { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 6px; font-size: 14px; }
+  .req { color: var(--red); }
+  .counter { font-weight: 500; color: var(--muted); font-size: 12px; }
+  .counter.over { color: var(--red); }
+  .field input[type=text], .field input[type=password], .field input[type=url], .field textarea {
+    width: 100%; border: 0; border-radius: 11px; padding: 11px 13px; font-size: 16px; outline: none; background: var(--fill);
+    transition: box-shadow .15s, background .15s;
+  }
+  .field textarea { min-height: 110px; resize: vertical; }
+  .field input:focus, .field textarea:focus { background: #fff; box-shadow: 0 0 0 3px rgba(10, 132, 255, .35); }
+  .hint { display: block; font-size: 12.5px; color: var(--muted); margin-top: 6px; word-break: keep-all; }
+  .notice { display: flex; gap: 8px; align-items: flex-start; background: rgba(10, 132, 255, .08); color: #0A5BC4; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; margin: 0 0 14px; word-break: keep-all; }
+
+  .file-drop {
+    display: flex; align-items: center; gap: 12px; border: 1.5px dashed #C7C7CC; border-radius: 14px; padding: 14px; cursor: pointer;
+    background: #FAFAFC; transition: background .15s, border-color .15s;
+  }
+  .file-drop:hover, .file-drop.drag { background: rgba(10, 132, 255, .06); border-color: var(--blue); }
+  .file-drop .fd-icon { flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--fill); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .file-drop .fd-text { display: flex; flex-direction: column; min-width: 0; }
+  .file-drop .fd-main { font-weight: 700; word-break: break-all; }
+  .file-drop .fd-sub { font-size: 12.5px; color: var(--muted); word-break: break-all; }
+  .file-drop.has-file { border-style: solid; border-color: rgba(52, 199, 89, .5); background: rgba(52, 199, 89, .07); }
+  .or-line { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; font-weight: 700; margin: 2px 0 12px; }
+  .or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  .thumb-box { display: flex; flex-direction: column; gap: 12px; }
+  .thumb-preview {
+    width: 100%; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: var(--card);
+    display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); font-size: 14px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06), 0 6px 18px rgba(0, 0, 0, .06); position: relative;
+  }
+  .thumb-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .thumb-actions .btn { flex: 1; }
+  .thumb-status { font-size: 12.5px; color: var(--muted); min-height: 1.5em; margin: 0; word-break: keep-all; }
+  .spinner { width: 30px; height: 30px; border: 3px solid rgba(0, 0, 0, .1); border-top-color: var(--muted); border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .form-error { color: var(--red); font-weight: 700; min-height: 1.4em; margin: 4px 0 0; font-size: 14px; word-break: keep-all; }
+  .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+
+  /* 상세 (앱 페이지) */
+  .app-head { display: flex; gap: 20px; align-items: flex-start; padding-right: 36px; }
+  .app-head-info { flex: 1; min-width: 0; }
+  .detail-title { margin: 2px 0 2px; font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; }
+  .detail-author { color: var(--blue); font-weight: 600; font-size: 15px; margin: 0 0 14px; }
+  .detail-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .round-btn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--fill); color: var(--blue); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
+  .round-btn:hover { background: var(--fill-2); }
+  @media (max-width: 560px) { .app-head { gap: 14px; } .app-icon.lg { width: 84px; height: 84px; font-size: 38px; } .detail-title { font-size: 22px; } }
+  .info-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 22px 0; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .info-strip > div { text-align: center; padding: 2px 8px; min-width: 0; }
+  .info-strip > div + div { border-left: 1px solid var(--line); }
+  .info-strip .k { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
+  .info-strip .v { font-size: 17px; font-weight: 800; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .info-strip .s { font-size: 12px; color: var(--muted); }
+  .detail-section h3 { margin: 0 0 10px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+  .detail-section { margin-bottom: 22px; }
+  .detail-shot { width: min(100%, 520px); border-radius: 18px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06), 0 8px 24px rgba(0, 0, 0, .08); }
+  .detail-thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+  .detail-desc { white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; margin: 0; font-size: 15.5px; line-height: 1.7; color: var(--ink-2); }
+  .url-box { display: flex; align-items: center; gap: 10px; background: var(--fill); border-radius: 14px; padding: 10px 10px 10px 14px; }
+  .url-box .url-text { flex: 1; min-width: 0; font-size: 14px; color: var(--blue); word-break: break-all; }
+  .detail-sub { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; padding-top: 16px; border-top: 1px solid var(--line); }
+
+  /* 실행 */
+  .run-box { background: var(--card); width: min(1200px, 100%); height: min(860px, calc(100vh - 40px)); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 30px 80px rgba(0, 0, 0, .35); }
+  .run-box.max { width: 100vw; height: 100vh; border-radius: 0; }
+  .modal.run-modal.max { padding: 0; }
+  .run-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: rgba(248, 248, 250, .95); border-bottom: 1px solid var(--line); }
+  .run-bar .run-icon { width: 28px; height: 28px; font-size: 14px; }
+  .run-bar .run-title { flex: 1; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .run-body { flex: 1; position: relative; background: #fff; }
+  .run-body iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+  .run-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; color: var(--muted); }
+
+  .menu-list { display: flex; flex-direction: column; background: var(--fill); border-radius: 14px; overflow: hidden; }
+  .menu-list .btn { justify-content: flex-start; border-radius: 0; padding: 14px 16px; background: transparent; color: var(--ink); font-weight: 600; }
+  .menu-list .btn + .btn { border-top: 1px solid var(--line); }
+  .menu-list .btn:hover { background: var(--fill-2); }
+  .menu-list .btn.danger { color: var(--red); }
+
+  /* 로딩 / 알림 */
+  .busy { position: fixed; inset: 0; background: rgba(255, 255, 255, .35); display: flex; align-items: center; justify-content: center; z-index: 300; }
+  .busy-card { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 150px; padding: 22px 24px; border-radius: 18px; background: rgba(250, 250, 252, .92); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 12px 40px rgba(0, 0, 0, .18); font-weight: 600; font-size: 15px; text-align: center; }
+  .toast-wrap { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; align-items: center; z-index: 400; pointer-events: none; }
+  .toast { background: rgba(30, 30, 32, .88); color: #fff; padding: 11px 20px; border-radius: 999px; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); font-weight: 600; font-size: 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, .2); animation: toastIn .3s cubic-bezier(.2, .9, .3, 1.2); max-width: 90vw; text-align: center; word-break: keep-all; }
+  .toast.error { background: rgba(255, 59, 48, .94); }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(-14px) scale(.96); } to { opacity: 1; transform: none; } }
+
+  /* 로그인 */
+  .login-screen {
+    position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: radial-gradient(circle at 15% 15%, rgba(54, 168, 255, .25), transparent 40%), radial-gradient(circle at 85% 85%, rgba(107, 92, 255, .25), transparent 45%), var(--bg);
+  }
+  .login-card { width: 100%; max-width: 400px; background: var(--card); border-radius: 28px; padding: 36px 28px 28px; text-align: center; box-shadow: 0 30px 80px rgba(0, 0, 0, .12); }
+  .login-card .brand-logo { width: 72px; height: 72px; border-radius: 18px; margin: 0 auto 16px; box-shadow: 0 10px 24px rgba(10, 132, 255, .35); }
+  .login-card h1 { margin: 0 0 6px; font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
+  .login-card p { margin: 0 0 24px; color: var(--muted); font-size: 15px; word-break: keep-all; }
+  .gsi-box { display: flex; justify-content: center; min-height: 44px; }
+  .login-error { color: var(--red); font-size: 14px; font-weight: 600; margin: 16px 0 0; min-height: 1.4em; word-break: keep-all; }
+  .login-foot { margin-top: 18px; font-size: 12.5px; color: var(--muted); word-break: keep-all; }
+  .user-box { display: flex; align-items: center; gap: 8px; flex: none; }
+  .user-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: var(--fill); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; color: var(--blue); font-size: 14px; }
+  .user-name { font-size: 13px; font-weight: 600; max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 900px) { .user-name { display: none; } }
+  .chip.mine { background: rgba(10, 132, 255, .12); color: var(--blue); }
+
+  .capture-frame { position: fixed; left: -10000px; top: 0; width: 800px; height: 600px; border: 0; pointer-events: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .card:hover, .featured:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="login-screen" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="login-card">
+    <svg class="brand-logo" viewBox="0 0 34 34" aria-hidden="true">
+      <defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36A8FF"/><stop offset="1" stop-color="#6B5CFF"/></linearGradient></defs>
+      <rect width="34" height="34" rx="9" fill="url(#lg2)"/>
+      <rect x="8" y="8" width="7.5" height="7.5" rx="2.2" fill="#fff"/>
+      <rect x="18.5" y="8" width="7.5" height="7.5" rx="2.2" fill="#fff" opacity=".75"/>
+      <rect x="8" y="18.5" width="7.5" height="7.5" rx="2.2" fill="#fff" opacity=".75"/>
+      <rect x="18.5" y="18.5" width="7.5" height="7.5" rx="3.75" fill="#fff"/>
+    </svg>
+    <h1 id="loginTitle">우리 반 앱스토어</h1>
+    <p>구글 계정으로 로그인하면 친구들이 만든 앱을 구경하고 내 앱도 올릴 수 있어요.</p>
+    <div id="gsiBtn" class="gsi-box"><div class="spinner"></div></div>
+    <p id="loginError" class="login-error" role="alert"></p>
+    <div class="login-foot">🔒 로그인 정보는 우리 반 게시판에서만 쓰여요.</div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 34 34" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36A8FF"/><stop offset="1" stop-color="#6B5CFF"/></linearGradient></defs>
+        <rect width="34" height="34" rx="9" fill="url(#lg)"/>
+        <rect x="8" y="8" width="7.5" height="7.5" rx="2.2" fill="#fff"/>
+        <rect x="18.5" y="8" width="7.5" height="7.5" rx="2.2" fill="#fff" opacity=".75"/>
+        <rect x="8" y="18.5" width="7.5" height="7.5" rx="2.2" fill="#fff" opacity=".75"/>
+        <rect x="18.5" y="18.5" width="7.5" height="7.5" rx="3.75" fill="#fff"/>
+      </svg>
+      <span class="brand-text">
+        <span id="boardTitle" class="brand-title">우리 반 앱스토어</span>
+        <button id="editTitleBtn" class="icon-btn tiny hidden" type="button" title="게시판 제목 바꾸기" aria-label="게시판 제목 바꾸기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+        </button>
+        <span id="countBadge" class="brand-count"></span>
+        <span id="adminBadge" class="badge hidden">선생님 모드</span>
+      </span>
+    </div>
+    <form id="searchForm" class="search" role="search">
+      <svg class="s-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input id="searchInput" type="search" placeholder="앱 제목이나 만든 사람 검색" aria-label="검색어">
+      <button class="btn small" type="submit">검색</button>
+    </form>
+    <button id="writeBtn" class="btn accent" type="button">＋ 앱 올리기</button>
+    <div id="userBox" class="user-box hidden">
+      <span id="userAvatar"></span>
+      <span id="userName" class="user-name"></span>
+      <button id="logoutBtn" class="btn small" type="button">로그아웃</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="section-head">
+    <h2 id="sectionTitle">모든 앱</h2>
+    <div id="resultInfo" class="result-info"></div>
+  </div>
+  <div id="grid" class="grid" aria-live="polite"></div>
+  <nav id="pager" class="pager" aria-label="페이지"></nav>
+</main>
+
+<footer>
+  <button id="adminBtn" class="link-btn" type="button">🔒 선생님 메뉴</button>
+</footer>
+
+<!-- 글쓰기 / 고치기 -->
+<div id="formModal" class="modal hidden" data-backdrop="no" role="dialog" aria-modal="true" aria-labelledby="formHeading">
+  <div class="modal-box wide sheet">
+    <button class="close-x" type="button" data-close aria-label="닫기">×</button>
+    <h2 id="formHeading">앱 올리기</h2>
+    <form id="postForm" novalidate>
+      <div class="form-grid">
+        <div>
+          <div class="group-label">앱 정보</div>
+          <div class="group">
+            <label class="field">
+              <span class="field-label"><span>앱 제목 <span class="req">*</span></span><span class="counter" data-for="fTitle" data-max="30"></span></span>
+              <input id="fTitle" type="text" maxlength="30" autocomplete="off" placeholder="구구단 연습 게임">
+            </label>
+            <label class="field">
+              <span class="field-label"><span>만든 사람 <span class="req">*</span></span><span class="counter" data-for="fAuthor" data-max="20"></span></span>
+              <input id="fAuthor" type="text" maxlength="20" autocomplete="off" placeholder="김하늘">
+              <span class="hint">이름만 적어 주세요. 전화번호나 주소는 적지 않아요.</span>
+            </label>
+            <label class="field">
+              <span class="field-label"><span>앱 소개 <span class="req">*</span></span><span class="counter" data-for="fDesc" data-max="300"></span></span>
+              <textarea id="fDesc" maxlength="300" placeholder="어떤 앱인지, 어떻게 쓰는지, 만들면서 신경 쓴 점을 알려 주세요."></textarea>
+            </label>
+          </div>
+
+          <div class="group-label">앱 파일 · 배포 주소</div>
+          <div class="group">
+            <p class="notice"><span>ℹ️</span><span><b>html 파일</b>과 <b>배포한 주소</b> 중 하나는 꼭 넣어 주세요. 둘 다 넣어도 좋아요.</span></p>
+            <div class="field">
+              <span class="field-label"><span>통합웹앱 파일</span></span>
+              <label id="fileDrop" class="file-drop" for="fFile">
+                <span class="fd-icon" aria-hidden="true">📄</span>
+                <span class="fd-text">
+                  <span class="fd-main" id="fileMain">html 파일 고르기</span>
+                  <span class="fd-sub" id="fileSub">.html 파일만 · 최대 2MB · 끌어 놓아도 돼요</span>
+                </span>
+              </label>
+              <input id="fFile" type="file" accept=".html,.htm,text/html" hidden>
+            </div>
+            <div class="or-line">그리고 / 또는</div>
+            <label class="field">
+              <span class="field-label"><span>배포한 주소</span></span>
+              <input id="fUrl" type="url" maxlength="500" autocomplete="off" inputmode="url" placeholder="https://내아이디.github.io/구구단">
+              <span class="hint">GitHub Pages, 앱스 스크립트 웹 앱, 코드펜 등에 올린 주소를 붙여 넣으세요.</span>
+            </label>
+          </div>
+
+          <div id="pwRow">
+            <div class="group-label">비밀번호</div>
+            <div class="group">
+              <label class="field">
+                <span class="field-label"><span>숫자 4자리 <span class="req">*</span></span></span>
+                <input id="fPw" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••">
+                <span class="hint">🔑 지금 로그인한 계정으로는 비밀번호 없이 고칠 수 있어요. 다른 계정이나 기기에서 고칠 때를 대비해 기억해 두세요.</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="thumb-box">
+          <div class="group-label" style="margin-bottom:-4px">미리 보기 이미지</div>
+          <div id="thumbPreview" class="thumb-preview"><span>파일을 올리면<br>앱 화면이 여기에 나타나요</span></div>
+          <div class="thumb-actions">
+            <button id="recaptureBtn" class="btn small" type="button" disabled>📸 다시 찍기</button>
+            <label class="btn small" for="fThumb">🖼 이미지 직접 올리기</label>
+            <input id="fThumb" type="file" accept="image/*" hidden>
+          </div>
+          <p id="thumbStatus" class="thumb-status"></p>
+        </div>
+      </div>
+
+      <p id="formError" class="form-error" role="alert"></p>
+      <div class="form-actions">
+        <button class="btn" type="button" data-close>취소</button>
+        <button id="submitBtn" class="btn primary big" type="submit">올리기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 상세 보기 -->
+<div id="detailModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box wide">
+    <button class="close-x" type="button" data-close aria-label="닫기">×</button>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<!-- 실행 -->
+<div id="runModal" class="modal run-modal hidden" data-backdrop="no" role="dialog" aria-modal="true">
+  <div id="runBox" class="run-box">
+    <div class="run-bar">
+      <span id="runIcon"></span>
+      <span id="runTitle" class="run-title"></span>
+      <button id="runReloadBtn" class="btn small" type="button">↻ 처음부터</button>
+      <button id="runMaxBtn" class="btn small" type="button">⛶ 전체화면</button>
+      <button class="btn small primary" type="button" data-close>닫기</button>
+    </div>
+    <div id="runBody" class="run-body"></div>
+  </div>
+</div>
+
+<div id="busy" class="busy hidden"><div class="busy-card"><div class="spinner"></div><div id="busyText"></div></div></div>
+<div id="toastWrap" class="toast-wrap" aria-live="assertive"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ===================== 설정 ===================== */
+  const MAX_HTML_BYTES = 2 * 1024 * 1024;
+  const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+  const CAPTURE_DELAY = 2500;     // 앱이 그려질 때까지 기다리는 시간
+  const CAPTURE_TIMEOUT = 6000;   // 이 시간 안에 못 찍으면 기본 썸네일
+  const THUMB_W = 400, THUMB_H = 300;
+  const CAPTURE_LIB_URL = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';
+
+  /* ===================== 상태 ===================== */
+  const state = {
+    page: 1, keyword: '', total: 0, totalPages: 1, pageSize: 25,
+    items: [], title: '', busy: false, adminPw: loadAdminPw()
+  };
+  const codeCache = new Map();
+  let loadSeq = 0;
+
+  /* ===================== 도우미 ===================== */
+  const $ = (id) => document.getElementById(id);
+
+  function el(tag, attrs, children) {
+    const n = document.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v == null || v === false) continue;
+        if (k === 'class') n.className = v;
+        else if (k === 'text') n.textContent = v;
+        else if (k.startsWith('on') && typeof v === 'function') n.addEventListener(k.slice(2), v);
+        else n.setAttribute(k, v === true ? '' : String(v));
+      }
+    }
+    const list = Array.isArray(children) ? children : (children == null ? [] : [children]);
+    list.forEach((c) => {
+      if (c == null || c === false) return;
+      n.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+    });
+    return n;
+  }
+
+  function fmtDate(ms) {
+    if (!ms) return '';
+    const d = new Date(ms);
+    const p = (x) => String(x).padStart(2, '0');
+    return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}`;
+  }
+
+  function fmtSize(bytes) {
+    if (bytes < 1024) return bytes + 'B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + 'KB';
+    return (bytes / 1024 / 1024).toFixed(2) + 'MB';
+  }
+
+  function hashStr(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  /** 배포 주소 정리: 앞부분(https://)을 빼먹었으면 붙이고, http(s)가 아니면 '' */
+  function normalizeUrl(u) {
+    let url = String(u || '').trim();
+    if (!url) return '';
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'https://' + url;
+    return /^https?:\/\/[^\s/$.?#][^\s<>"]*$/i.test(url) && url.length <= 500 ? url : null;
+  }
+  function safeUrl(u) {
+    const url = normalizeUrl(u);
+    return url || '';
+  }
+
+  function firstChar(s) { return Array.from(String(s || '').trim())[0] || '?'; }
+
+  function toast(msg, isError) {
+    const t = el('div', { class: 'toast' + (isError ? ' error' : '') }, msg);
+    $('toastWrap').appendChild(t);
+    setTimeout(() => t.remove(), isError ? 4200 : 2600);
+  }
+
+  function setBusy(msg) {
+    state.busy = !!msg;
+    $('busy').classList.toggle('hidden', !msg);
+    $('busyText').textContent = msg || '';
+  }
+
+  /* ===================== 관리자 상태 ===================== */
+  function loadAdminPw() {
+    try { return sessionStorage.getItem('wab_admin') || ''; } catch (e) { return ''; }
+  }
+  function setAdmin(pw) {
+    state.adminPw = pw || '';
+    try {
+      if (pw) sessionStorage.setItem('wab_admin', pw);
+      else sessionStorage.removeItem('wab_admin');
+    } catch (e) { /* 저장소를 못 쓰면 이 탭에서만 기억 */ }
+    $('adminBadge').classList.toggle('hidden', !pw);
+    $('editTitleBtn').classList.toggle('hidden', !pw);
+    $('adminBtn').textContent = pw ? '👩‍🏫 선생님 메뉴 (로그인됨)' : '🔒 선생님 메뉴';
+  }
+  const isAdmin = () => !!state.adminPw;
+
+  /* ===================== 서버 호출 ===================== */
+  /* ===================== 구글 로그인 ===================== */
+  const CFG = window.APP_CONFIG || {};
+  const auth = { token: '', exp: 0, user: null, started: false };
+
+  function decodeJwt(token) {
+    try {
+      let p = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      p += '==='.slice((p.length + 3) % 4);
+      const bytes = Uint8Array.from(atob(p), (c) => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    } catch (e) { return null; }
+  }
+
+  function configProblem() {
+    if (!CFG.API_URL || /여기에/.test(CFG.API_URL) || !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(CFG.API_URL)) return 'config.js 에 API_URL(앱스 스크립트 웹 앱 주소)을 넣어 주세요.';
+    if (!CFG.GOOGLE_CLIENT_ID || /여기에/.test(CFG.GOOGLE_CLIENT_ID) || !/^[\w-]+\.apps\.googleusercontent\.com$/.test(CFG.GOOGLE_CLIENT_ID)) return 'config.js 에 GOOGLE_CLIENT_ID 를 넣어 주세요.';
+    return '';
+  }
+
+  function setToken(token) {
+    const c = token ? decodeJwt(token) : null;
+    if (!c || !c.exp || c.exp * 1000 < Date.now() + 30000) {
+      auth.token = ''; auth.exp = 0; auth.user = null;
+      try { sessionStorage.removeItem('wab_token'); } catch (e) { /* 무시 */ }
+      return false;
+    }
+    auth.token = token;
+    auth.exp = c.exp * 1000;
+    auth.user = { email: c.email || '', name: c.name || c.given_name || '', picture: c.picture || '' };
+    try { sessionStorage.setItem('wab_token', token); } catch (e) { /* 무시 */ }
+    return true;
+  }
+
+  function renderUser() {
+    const u = auth.user;
+    $('userBox').classList.toggle('hidden', !u);
+    if (!u) return;
+    const av = $('userAvatar');
+    av.innerHTML = '';
+    av.appendChild(u.picture
+      ? el('img', { class: 'user-avatar', src: u.picture, alt: '', referrerpolicy: 'no-referrer' })
+      : el('span', { class: 'user-avatar' }, firstChar(u.name || u.email)));
+    $('userName').textContent = u.name || u.email;
+    $('userName').title = u.email;
+  }
+
+  function showLogin(message) {
+    setToken('');
+    renderUser();
+    $('loginError').textContent = message || '';
+    $('loginScreen').classList.remove('hidden');
+    document.body.classList.add('no-scroll');
+    try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.prompt(); } catch (e) { /* 무시 */ }
+  }
+
+  function hideLogin() {
+    $('loginScreen').classList.add('hidden');
+    if (!modalStack.length) document.body.classList.remove('no-scroll');
+  }
+
+  function onCredential(resp) {
+    if (!resp || !setToken(resp.credential)) {
+      $('loginError').textContent = '로그인하지 못했어요. 다시 해 보세요.';
+      return;
+    }
+    hideLogin();
+    renderUser();
+    startApp();
+  }
+
+  function startApp() {
+    $('loginError').textContent = '';
+    callServer('getBoardInfo').then((d) => applyTitle(d.title)).catch(() => {});
+    loadPage(auth.started ? state.page : 1);
+    auth.started = true;
+  }
+
+  function initGoogleLogin(tries) {
+    const problem = configProblem();
+    if (problem) {
+      $('gsiBtn').innerHTML = '';
+      $('loginError').textContent = '⚙️ ' + problem;
+      return;
+    }
+    if (!(window.google && google.accounts && google.accounts.id)) {
+      if ((tries || 0) > 100) {
+        $('gsiBtn').innerHTML = '';
+        $('loginError').textContent = '구글 로그인 버튼을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';
+        return;
+      }
+      setTimeout(() => initGoogleLogin((tries || 0) + 1), 100);
+      return;
+    }
+    google.accounts.id.initialize({
+      client_id: CFG.GOOGLE_CLIENT_ID,
+      callback: onCredential,
+      auto_select: true,
+      cancel_on_tap_outside: false,
+      ux_mode: 'popup',
+      hd: CFG.HOSTED_DOMAIN || undefined
+    });
+    $('gsiBtn').innerHTML = '';
+    google.accounts.id.renderButton($('gsiBtn'), {
+      theme: 'filled_blue', size: 'large', shape: 'pill', text: 'signin_with', locale: 'ko', width: 280
+    });
+    if (!auth.token) google.accounts.id.prompt();
+  }
+
+  $('logoutBtn').addEventListener('click', () => {
+    try { google.accounts.id.disableAutoSelect(); } catch (e) { /* 무시 */ }
+    setAdmin('');
+    codeCache.clear();
+    state.items = [];
+    $('grid').innerHTML = '';
+    $('pager').innerHTML = '';
+    showLogin('로그아웃했어요.');
+  });
+
+  /* ===================== 서버 호출 ===================== */
+  async function callServer(fn, ...args) {
+    const problem = configProblem();
+    if (problem) throw new Error(problem);
+    if (!auth.token || auth.exp < Date.now() + 15000) {
+      showLogin('로그인 시간이 지났어요. 다시 로그인해 주세요.');
+      throw new Error('다시 로그인해 주세요.');
+    }
+    let r;
+    try {
+      const res = await fetch(CFG.API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // 이렇게 보내야 앱스 스크립트가 받아요
+        body: JSON.stringify({ action: fn, args: args, idToken: auth.token }),
+        redirect: 'follow'
+      });
+      r = await res.json();
+    } catch (err) {
+      console.error(err);
+      throw new Error('서버와 연결하지 못했어요. 인터넷 연결을 확인하고 다시 해 보세요.');
+    }
+    if (r && r.ok) return r.data;
+    const msg = (r && r.message) || '알 수 없는 문제가 생겼어요.';
+    if (r && r.code === 'AUTH') { showLogin(msg); throw new Error(msg); }
+    if (/관리자 비밀번호가 틀렸/.test(msg) && isAdmin()) setAdmin('');
+    throw new Error(msg);
+  }
+
+  /* ===================== 모달 공통 ===================== */
+  const modalStack = [];
+  function openModal(m) {
+    m.classList.remove('hidden');
+    modalStack.push(m);
+    document.body.classList.add('no-scroll');
+  }
+  function closeModal(m) {
+    if (m.classList.contains('hidden')) return;
+    m.classList.add('hidden');
+    const i = modalStack.indexOf(m);
+    if (i >= 0) modalStack.splice(i, 1);
+    if (!modalStack.length) document.body.classList.remove('no-scroll');
+    if (typeof m._onClose === 'function') m._onClose();
+  }
+  function requestClose(m) {
+    if (typeof m._requestClose === 'function') m._requestClose();
+    else closeModal(m);
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modalStack.length && !state.busy) {
+      requestClose(modalStack[modalStack.length - 1]);
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (state.busy) return;
+    const closer = e.target.closest('[data-close]');
+    if (closer) { requestClose(closer.closest('.modal')); return; }
+    if (e.target.classList && e.target.classList.contains('modal') && e.target.dataset.backdrop !== 'no') {
+      requestClose(e.target);
+    }
+  });
+
+  /** 입력 상자가 있는 작은 대화 상자. 확인 → 값 객체, 취소 → null */
+  function dialog({ title, message, inputs = [], okText = '확인', cancelText = '취소', danger = false, validate }) {
+    return new Promise((resolve) => {
+      const m = el('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' });
+      const fields = inputs.map((inp) => {
+        const input = el('input', {
+          type: inp.type || 'text',
+          maxlength: inp.maxLength,
+          placeholder: inp.placeholder,
+          inputmode: inp.numeric ? 'numeric' : null,
+          autocomplete: inp.type === 'password' ? 'new-password' : 'off'
+        });
+        input.value = inp.value == null ? '' : inp.value;
+        if (inp.numeric) input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, ''); });
+        return { inp, input, wrap: el('label', { class: 'field' }, [el('span', { class: 'field-label' }, inp.label), input]) };
+      });
+      const err = el('p', { class: 'form-error', role: 'alert' });
+      let finished = false;
+      const done = (v) => {
+        if (finished) return;
+        finished = true;
+        closeModal(m);
+        m.remove();
+        resolve(v);
+      };
+      const box = el('form', { class: 'modal-box small', novalidate: true }, [
+        el('h2', null, title),
+        message ? el('p', { class: 'dialog-msg' }, message) : null,
+        ...fields.map((f) => f.wrap),
+        err,
+        el('div', { class: 'form-actions' }, [
+          cancelText ? el('button', { type: 'button', class: 'btn', onclick: () => done(null) }, cancelText) : null,
+          el('button', { type: 'submit', class: 'btn ' + (danger ? 'danger solid' : 'primary') }, okText)
+        ])
+      ]);
+      box.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const vals = {};
+        fields.forEach((f) => { vals[f.inp.name] = f.input.value; });
+        const msg = validate ? validate(vals) : '';
+        if (msg) { err.textContent = msg; return; }
+        done(vals);
+      });
+      m.appendChild(box);
+      m._requestClose = () => done(null);
+      document.body.appendChild(m);
+      openModal(m);
+      setTimeout(() => (fields[0] ? fields[0].input : box.querySelector('[type=submit]')).focus(), 30);
+    });
+  }
+
+  async function askPin(title, message) {
+    const r = await dialog({
+      title, message,
+      inputs: [{ name: 'pw', label: '비밀번호 4자리', type: 'password', numeric: true, maxLength: 4, placeholder: '••••' }],
+      validate: (v) => (/^\d{4}$/.test(v.pw) ? '' : '숫자 4자리를 입력해 주세요.')
+    });
+    return r ? r.pw : null;
+  }
+
+  async function askAdminPw() {
+    const r = await dialog({
+      title: '🔒 선생님 확인',
+      message: '관리자 비밀번호를 입력하세요.',
+      inputs: [{ name: 'pw', label: '관리자 비밀번호', type: 'password', maxLength: 30 }],
+      validate: (v) => (v.pw ? '' : '비밀번호를 입력해 주세요.')
+    });
+    return r ? r.pw : null;
+  }
+
+  async function confirmDialog(title, message, okText, danger) {
+    const r = await dialog({ title, message, okText: okText || '확인', danger });
+    return !!r;
+  }
+
+  function menuDialog(title, options) {
+    return new Promise((resolve) => {
+      const m = el('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' });
+      let finished = false;
+      const done = (v) => {
+        if (finished) return;
+        finished = true;
+        closeModal(m);
+        m.remove();
+        resolve(v);
+      };
+      m.appendChild(el('div', { class: 'modal-box small' }, [
+        el('button', { class: 'close-x', type: 'button', 'aria-label': '닫기', onclick: () => done(null) }, '×'),
+        el('h2', null, title),
+        el('div', { class: 'menu-list' }, options.map((o) =>
+          el('button', { type: 'button', class: 'btn' + (o.danger ? ' danger' : ''), onclick: () => done(o.value) }, o.label)))
+      ]));
+      m._requestClose = () => done(null);
+      document.body.appendChild(m);
+      openModal(m);
+    });
+  }
+
+  /** 관리자이면 true, 아니면 비밀번호를 물어 확인 */
+  async function ensureAdmin() {
+    if (isAdmin()) return true;
+    const pw = await askAdminPw();
+    if (pw == null) return false;
+    setBusy('확인하는 중이에요...');
+    try {
+      await callServer('verifyAdmin', pw);
+      setAdmin(pw);
+      toast('👩‍🏫 선생님 모드가 켜졌어요.');
+      return true;
+    } catch (err) {
+      toast(err.message, true);
+      return false;
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  /* ===================== 게시판 제목 ===================== */
+  function applyTitle(t) {
+    state.title = t;
+    $('boardTitle').textContent = t;
+    document.title = t;
+  }
+
+  $('editTitleBtn').addEventListener('click', async () => {
+    const wasAdmin = isAdmin();
+    if (!(await ensureAdmin())) return;
+    if (!wasAdmin) loadPage(state.page);
+    const r = await dialog({
+      title: '✏️ 게시판 제목 바꾸기',
+      inputs: [{ name: 'title', label: '새 제목 (40자까지)', value: state.title, maxLength: 40 }],
+      okText: '바꾸기',
+      validate: (v) => (v.title.trim() ? '' : '제목을 적어 주세요.')
+    });
+    if (!r) return;
+    setBusy('제목을 바꾸는 중이에요...');
+    try {
+      const data = await callServer('setBoardTitle', r.title, state.adminPw);
+      applyTitle(data.title);
+      toast('제목을 바꿨어요.');
+    } catch (err) {
+      toast(err.message, true);
+    } finally {
+      setBusy(null);
+    }
+  });
+
+  /* ===================== 목록 ===================== */
+  const GRADS = [
+    ['#FF5F6D', '#FFC371'], ['#36A8FF', '#6B5CFF'], ['#11998E', '#38EF7D'], ['#FC466B', '#3F5EFB'],
+    ['#8E2DE2', '#4A00E0'], ['#F7971E', '#FF5E62'], ['#00B4DB', '#0083B0'], ['#FF6A88', '#B14AED']
+  ];
+  const gradOf = (seed) => GRADS[hashStr(String(seed || '?')) % GRADS.length];
+  const NEW_DAYS = 3;
+  const isNew = (item) => item.createdAt && Date.now() - item.createdAt < NEW_DAYS * 86400000;
+
+  /** 앱 제목 첫 글자로 만든 앱 아이콘 */
+  function appIcon(item, size) {
+    const [a, b] = gradOf(item.id || item.appTitle);
+    return el('span', {
+      class: 'app-icon' + (size ? ' ' + size : ''),
+      style: `background:linear-gradient(135deg, ${a}, ${b})`,
+      'aria-hidden': 'true'
+    }, firstChar(item.appTitle));
+  }
+
+  function emptyIcon() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 88 88');
+    svg.setAttribute('class', 'empty-icon');
+    svg.setAttribute('aria-hidden', 'true');
+    [[8, 8, '#36A8FF'], [48, 8, '#FF5F6D'], [8, 48, '#11998E'], [48, 48, '#C7C7CC']].forEach(([x, y, c], k) => {
+      const r = document.createElementNS(ns, 'rect');
+      r.setAttribute('x', x); r.setAttribute('y', y);
+      r.setAttribute('width', 32); r.setAttribute('height', 32);
+      r.setAttribute('rx', 9);
+      if (k === 3) {
+        r.setAttribute('fill', 'none'); r.setAttribute('stroke', c);
+        r.setAttribute('stroke-width', '3'); r.setAttribute('stroke-dasharray', '6 5');
+      } else {
+        r.setAttribute('fill', c);
+      }
+      svg.appendChild(r);
+    });
+    return svg;
+  }
+
+  function skeletonCard() {
+    return el('div', { class: 'card skeleton', 'aria-hidden': 'true' }, [
+      el('div', { class: 'shot' }, el('div', { class: 'thumb-ph' })),
+      el('div', { class: 'card-row' }, [
+        el('span', { class: 'app-icon md' }),
+        el('div', { class: 'card-meta' }, [
+          el('div', { class: 'sk-line', style: 'width:75%' }),
+          el('div', { class: 'sk-line', style: 'width:45%' })
+        ])
+      ]),
+      el('div', { class: 'sk-line', style: 'width:95%' })
+    ]);
+  }
+
+  function thumbNode(item, cls) {
+    if (item.thumb) return el('img', { class: cls || 'thumb', src: item.thumb, alt: item.appTitle + ' 화면', loading: 'lazy' });
+    const [a, b] = gradOf(item.id || item.appTitle);
+    return el('div', { class: 'thumb-ph', style: `background:linear-gradient(135deg, ${a}26, ${b}40)` }, appIcon(item));
+  }
+
+  function cardNode(item) {
+    const url = safeUrl(item.appUrl);
+    const hasTags = isNew(item) || item.mine || item.hasFile || url;
+    return el('button', {
+      type: 'button',
+      class: 'card' + (item.hidden ? ' is-hidden' : ''),
+      onclick: () => openDetail(item)
+    }, [
+      el('div', { class: 'shot' }, [
+        item.hidden ? el('span', { class: 'tag-hidden' }, '숨김') : null,
+        thumbNode(item)
+      ]),
+      el('div', { class: 'card-row' }, [
+        appIcon(item, 'md'),
+        el('div', { class: 'card-meta' }, [
+          el('h3', { class: 'card-title', title: item.appTitle }, item.appTitle),
+          el('p', { class: 'card-author' }, item.author)
+        ]),
+        el('span', { class: 'open-pill' }, '열기')
+      ]),
+      el('p', { class: 'card-desc' }, item.description),
+      el('div', { class: 'card-foot' }, [
+        isNew(item) ? el('span', { class: 'new-label' }, 'NEW') : null,
+        item.mine ? el('span', { class: 'chip mine' }, '내 앱') : null,
+        item.hasFile ? el('span', { class: 'chip', title: 'html 파일 있음' }, 'HTML') : null,
+        url ? el('span', { class: 'chip', title: '배포 주소 있음' }, '웹 주소') : null,
+        el('span', { class: hasTags ? 'dot-sep' : null }, fmtDate(item.createdAt))
+      ])
+    ]);
+  }
+
+  /** 첫 쪽 맨 앞 '오늘의 새 앱' (가장 최근에 올라온 앱, 카드 2칸 크기) */
+  function featuredNode() {
+    if (!(state.page === 1 && !state.keyword && state.items.length > 0)) return null;
+    const item = state.items[0];
+    const [a, b] = gradOf(item.id || item.appTitle);
+    return el('button', {
+      type: 'button', class: 'featured',
+      style: `background:linear-gradient(135deg, ${a}, ${b})`,
+      onclick: () => openDetail(item),
+      'aria-label': '추천 앱: ' + item.appTitle
+    }, [
+      el('div', { class: 'featured-text' }, [
+        el('div', { class: 'featured-eyebrow' }, isNew(item) ? '오늘의 새 앱' : '최근에 올라온 앱'),
+        el('h2', { class: 'featured-title' }, item.appTitle),
+        el('p', { class: 'featured-desc' }, item.description),
+        el('div', { class: 'featured-app' }, [
+          appIcon(item, 'md'),
+          el('div', { class: 'meta' }, [
+            el('div', { class: 't' }, item.appTitle),
+            el('div', { class: 's' }, item.author)
+          ]),
+          el('span', { class: 'get-pill' }, '열기')
+        ])
+      ]),
+      el('div', { class: 'window', 'aria-hidden': 'true' }, [
+        el('div', { class: 'window-bar' }, [
+          el('i', { style: 'background:#FF5F57' }), el('i', { style: 'background:#FEBC2E' }), el('i', { style: 'background:#28C840' }), el('span')
+        ]),
+        thumbNode(item)
+      ])
+    ]);
+  }
+
+  function renderInfo() {
+    const box = $('resultInfo');
+    box.innerHTML = '';
+    if (state.keyword) {
+      box.append(
+        el('span', null, ['“', el('strong', null, state.keyword), `” 검색 결과 `, el('strong', null, String(state.total)), '개']),
+        el('button', { class: 'link-btn', type: 'button', onclick: clearSearch }, '모든 앱 보기')
+      );
+    } else {
+      box.append(el('span', null, ['전체 ', el('strong', null, String(state.total)), '개의 앱']));
+    }
+    if (state.totalPages > 1) box.append(el('span', null, `· ${state.page} / ${state.totalPages}쪽`));
+  }
+
+  function renderGrid() {
+    const grid = $('grid');
+    grid.innerHTML = '';
+    if (!state.items.length) {
+      grid.appendChild(state.keyword
+        ? el('div', { class: 'empty' }, [
+            emptyIcon(),
+            el('h3', null, '검색 결과가 없어요'),
+            el('p', null, '다른 낱말로 다시 찾아볼까요?'),
+            el('button', { class: 'btn', type: 'button', onclick: clearSearch }, '모든 앱 보기')
+          ])
+        : el('div', { class: 'empty' }, [
+            emptyIcon(),
+            el('h3', null, '첫 번째 앱을 기다리고 있어요'),
+            el('p', null, '내가 만든 앱을 우리 반 앱스토어에 가장 먼저 올려 보세요.'),
+            el('button', { class: 'btn accent big', type: 'button', onclick: () => openForm('create') }, '＋ 앱 올리기')
+          ]));
+      return;
+    }
+    const featured = featuredNode();
+    if (featured) grid.appendChild(featured);
+    state.items.forEach((it) => grid.appendChild(cardNode(it)));
+  }
+
+  function renderPager() {
+    const nav = $('pager');
+    nav.innerHTML = '';
+    const total = state.totalPages, cur = state.page;
+    if (total <= 1) return;
+    const go = (p) => () => { if (p !== cur) loadPage(p, true); };
+    nav.appendChild(el('button', { type: 'button', disabled: cur <= 1, onclick: go(cur - 1), 'aria-label': '이전 쪽' }, '‹ 이전'));
+    let start = Math.max(1, cur - 3);
+    let end = Math.min(total, start + 6);
+    start = Math.max(1, end - 6);
+    if (start > 1) {
+      nav.appendChild(el('button', { type: 'button', onclick: go(1) }, '1'));
+      if (start > 2) nav.appendChild(el('span', { class: 'dots' }, '…'));
+    }
+    for (let p = start; p <= end; p++) {
+      nav.appendChild(el('button', {
+        type: 'button', class: p === cur ? 'current' : null,
+        'aria-current': p === cur ? 'page' : null, onclick: go(p)
+      }, String(p)));
+    }
+    if (end < total) {
+      if (end < total - 1) nav.appendChild(el('span', { class: 'dots' }, '…'));
+      nav.appendChild(el('button', { type: 'button', onclick: go(total) }, String(total)));
+    }
+    nav.appendChild(el('button', { type: 'button', disabled: cur >= total, onclick: go(cur + 1), 'aria-label': '다음 쪽' }, '다음 ›'));
+  }
+
+  async function loadPage(page, scroll) {
+    const seq = ++loadSeq;
+    const grid = $('grid');
+    grid.innerHTML = '';
+    for (let i = 0; i < 10; i++) grid.appendChild(skeletonCard());
+    $('pager').innerHTML = '';
+    try {
+      const data = await callServer('getPosts', page, state.keyword, state.adminPw);
+      if (seq !== loadSeq) return;
+      Object.assign(state, {
+        items: data.items, total: data.total, totalPages: data.totalPages,
+        page: data.page, pageSize: data.pageSize
+      });
+      if (isAdmin() && !data.isAdmin) {
+        setAdmin('');
+        toast('선생님 모드가 풀렸어요. 다시 로그인해 주세요.', true);
+      }
+      if (!state.keyword) {
+        const cb = $('countBadge');
+        cb.innerHTML = '';
+        cb.append(el('span', { class: 'pre' }, '지금까지 올라온 '), '앱 ', el('b', null, String(state.total)), '개');
+      }
+      $('sectionTitle').textContent = state.keyword ? '검색 결과' : '모든 앱';
+      renderInfo();
+      renderGrid();
+      renderPager();
+      if (scroll) $('resultInfo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (err) {
+      if (seq !== loadSeq) return;
+      $('resultInfo').innerHTML = '';
+      grid.innerHTML = '';
+      grid.appendChild(el('div', { class: 'empty error' }, [
+        emptyIcon(),
+        el('h3', null, '앱을 불러오지 못했어요'),
+        el('p', null, err.message),
+        el('button', { class: 'btn primary', type: 'button', onclick: () => loadPage(page) }, '다시 불러오기')
+      ]));
+    }
+  }
+
+  function clearSearch() {
+    $('searchInput').value = '';
+    state.keyword = '';
+    loadPage(1);
+  }
+
+  $('searchForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    state.keyword = $('searchInput').value.trim();
+    loadPage(1);
+  });
+  $('searchInput').addEventListener('search', () => {
+    if (!$('searchInput').value && state.keyword) clearSearch();
+  });
+
+  /* ===================== 상세 보기 ===================== */
+  let detailItem = null;
+
+  function openDetail(item) {
+    detailItem = item;
+    const box = $('detailContent');
+    box.innerHTML = '';
+    const updated = !!(item.updatedAt && item.updatedAt - item.createdAt > 60000);
+    const url = safeUrl(item.appUrl);
+    const primary = item.hasFile
+      ? el('button', { class: 'btn run big', type: 'button', onclick: () => runApp(item) }, '열기')
+      : (url ? el('a', { class: 'btn run big', href: url, target: '_blank', rel: 'noopener noreferrer' }, '열기 ↗') : null);
+    const kinds = [item.hasFile ? 'HTML' : null, url ? '웹 주소' : null].filter(Boolean).join(' · ');
+    const date = fmtDate(item.createdAt);
+    box.append(
+      el('div', { class: 'app-head' }, [
+        appIcon(item, 'lg'),
+        el('div', { class: 'app-head-info' }, [
+          el('h2', { class: 'detail-title' }, [item.hidden ? '🙈 ' : '', item.appTitle]),
+          el('p', { class: 'detail-author' }, item.author),
+          el('div', { class: 'detail-actions' }, [
+            primary,
+            item.hasFile && url ? el('a', { class: 'btn url big', href: url, target: '_blank', rel: 'noopener noreferrer' }, '웹에서 열기 ↗') : null,
+            item.hasFile ? el('button', { class: 'round-btn', type: 'button', title: '파일 내려받기', 'aria-label': '파일 내려받기', onclick: () => downloadApp(item) }, '⬇') : null
+          ])
+        ])
+      ]),
+      el('div', { class: 'info-strip' }, [
+        el('div', null, [el('div', { class: 'k' }, '만든 사람'), el('div', { class: 'v' }, item.author), el('div', { class: 's' }, '개발자')]),
+        el('div', null, [el('div', { class: 'k' }, '올린 날'), el('div', { class: 'v' }, date.slice(5)), el('div', { class: 's' }, updated ? '고친 적 있음' : date.slice(0, 4) + '년')]),
+        el('div', null, [el('div', { class: 'k' }, '형식'), el('div', { class: 'v' }, kinds || '-'), el('div', { class: 's' }, isNew(item) ? 'NEW' : '웹앱')])
+      ]),
+      el('div', { class: 'detail-section' }, [
+        el('h3', null, '미리 보기'),
+        el('div', { class: 'detail-shot' }, thumbNode(item, 'detail-thumb'))
+      ]),
+      el('div', { class: 'detail-section' }, [
+        el('h3', null, '앱 소개'),
+        el('p', { class: 'detail-desc' }, item.description)
+      ]),
+      url ? el('div', { class: 'detail-section' }, [
+        el('h3', null, '배포 주소'),
+        el('div', { class: 'url-box' }, [
+          el('span', { class: 'url-text' }, url),
+          el('button', { class: 'btn small', type: 'button', onclick: () => copyText(url) }, '복사')
+        ])
+      ]) : null,
+      el('div', { class: 'detail-sub' }, [
+        isAdmin() ? el('button', { class: 'btn small', type: 'button', onclick: () => toggleHide(item) }, item.hidden ? '다시 보이기' : '숨기기') : null,
+        el('button', { class: 'btn small', type: 'button', onclick: () => startEdit(item) }, '고치기'),
+        el('button', { class: 'btn small danger', type: 'button', onclick: () => startDelete(item) }, '지우기')
+      ])
+    );
+    openModal($('detailModal'));
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('📋 주소를 복사했어요.');
+    } catch (e) {
+      const ta = el('textarea', { style: 'position:fixed;left:-9999px' });
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      ta.remove();
+      toast(ok ? '📋 주소를 복사했어요.' : '복사하지 못했어요. 주소를 길게 눌러 복사해 주세요.', !ok);
+    }
+  }
+
+  async function getCode(item) {
+    if (codeCache.has(item.id)) return codeCache.get(item.id);
+    const data = await callServer('getAppCode', item.id, state.adminPw);
+    codeCache.set(item.id, data);
+    return data;
+  }
+
+  /* ===================== 실행 ===================== */
+  let runItem = null;
+
+  function mountRunFrame(code) {
+    const body = $('runBody');
+    body.innerHTML = '';
+    const frame = el('iframe', {
+      sandbox: 'allow-scripts allow-modals',
+      title: '학생 웹앱 실행 화면',
+      allow: 'fullscreen; autoplay; camera; microphone'
+    });
+    frame.srcdoc = code;
+    body.appendChild(frame);
+  }
+
+  async function runApp(item) {
+    runItem = item;
+    $('runTitle').textContent = item.appTitle + ' — ' + item.author;
+    $('runIcon').innerHTML = '';
+    $('runIcon').appendChild(appIcon(item, 'run-icon'));
+    $('runBody').innerHTML = '';
+    $('runBody').appendChild(el('div', { class: 'run-loading' }, [el('div', { class: 'spinner' }), '앱을 불러오는 중이에요...']));
+    openModal($('runModal'));
+    try {
+      const data = await getCode(item);
+      if (runItem !== item || $('runModal').classList.contains('hidden')) return;
+      mountRunFrame(data.code);
+    } catch (err) {
+      $('runBody').innerHTML = '';
+      $('runBody').appendChild(el('div', { class: 'run-loading' }, ['😢 ' + err.message]));
+    }
+  }
+
+  $('runModal')._onClose = () => {
+    $('runBody').innerHTML = '';   // 소리·타이머 정리
+    runItem = null;
+    setRunMax(false);
+  };
+  $('runReloadBtn').addEventListener('click', () => {
+    if (runItem && codeCache.has(runItem.id)) mountRunFrame(codeCache.get(runItem.id).code);
+  });
+
+  function setRunMax(on) {
+    $('runModal').classList.toggle('max', on);
+    $('runBox').classList.toggle('max', on);
+    $('runMaxBtn').textContent = on ? '🗗 작게 보기' : '⛶ 전체화면';
+  }
+  $('runMaxBtn').addEventListener('click', async () => {
+    const box = $('runBox');
+    if (document.fullscreenElement) { await document.exitFullscreen().catch(() => {}); return; }
+    if ($('runBox').classList.contains('max')) { setRunMax(false); return; }
+    try {
+      if (box.requestFullscreen) { await box.requestFullscreen(); return; }
+    } catch (e) { /* 전체화면이 막혀 있으면 창 크기로 키움 */ }
+    setRunMax(true);
+  });
+  document.addEventListener('fullscreenchange', () => {
+    $('runMaxBtn').textContent = document.fullscreenElement ? '🗗 작게 보기' : '⛶ 전체화면';
+  });
+
+  /* ===================== 다운로드 ===================== */
+  async function downloadApp(item) {
+    setBusy('파일을 준비하는 중이에요...');
+    try {
+      const data = await getCode(item);
+      const blob = new Blob([data.code], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = el('a', { href: url, download: data.fileName || 'app.html' });
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    } catch (err) {
+      toast(err.message, true);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  /* ===================== 숨기기 / 지우기 / 고치기 ===================== */
+  async function toggleHide(item) {
+    setBusy('바꾸는 중이에요...');
+    try {
+      const r = await callServer('toggleHidden', item.id, state.adminPw);
+      item.hidden = r.hidden;
+      toast(r.hidden ? '글을 숨겼어요. 학생에게는 보이지 않아요.' : '글을 다시 보이게 했어요.');
+      closeModal($('detailModal'));
+      setBusy(null);
+      loadPage(state.page);
+    } catch (err) {
+      toast(err.message, true);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function startDelete(item) {
+    let pw = '';
+    if (!isAdmin() && !item.mine) {
+      pw = await askPin('🗑 글 지우기', '글을 쓸 때 정한 비밀번호 4자리를 입력하세요.');
+      if (pw == null) return;
+    }
+    const ok = await confirmDialog('정말 지울까요?', `“${item.appTitle}” 글과 앱 파일이 지워져요. 되돌릴 수 없어요.`, '지우기', true);
+    if (!ok) return;
+    setBusy('지우는 중이에요...');
+    try {
+      await callServer('deletePost', item.id, pw, state.adminPw);
+      codeCache.delete(item.id);
+      closeModal($('detailModal'));
+      toast('글을 지웠어요.');
+      setBusy(null);
+      const lastOnPage = state.items.length === 1 && state.page > 1;
+      loadPage(lastOnPage ? state.page - 1 : state.page);
+    } catch (err) {
+      toast(err.message, true);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function startEdit(item) {
+    let pw = '';
+    if (!isAdmin() && !item.mine) {
+      pw = await askPin('✏️ 글 고치기', '글을 쓸 때 정한 비밀번호 4자리를 입력하세요.');
+      if (pw == null) return;
+    }
+    setBusy('확인하는 중이에요...');
+    try {
+      await callServer('checkPostAccess', item.id, pw, state.adminPw);
+      setBusy(null);
+      closeModal($('detailModal'));
+      openForm('edit', item, pw);
+    } catch (err) {
+      setBusy(null);
+      toast(err.message, true);
+    }
+  }
+
+  /* ===================== 글쓰기 폼 ===================== */
+  const form = {};
+  function resetFormState() {
+    Object.assign(form, {
+      mode: 'create', item: null, editPw: '',
+      htmlCode: null, fileName: null,            // 새로 고른 파일
+      captureHtml: null,                         // 썸네일 찍을 때 쓸 코드
+      thumb: null, thumbSource: null,            // 'auto' | 'manual' | 'fallback' | 'existing'
+      captureId: 0, capturing: null
+    });
+  }
+  resetFormState();
+
+  function updateCounters() {
+    document.querySelectorAll('.counter').forEach((c) => {
+      const input = $(c.dataset.for);
+      const max = Number(c.dataset.max);
+      const n = input.value.length;
+      c.textContent = `${n}/${max}`;
+      c.classList.toggle('over', n > max);
+    });
+  }
+  ['fTitle', 'fAuthor', 'fDesc'].forEach((id) => $(id).addEventListener('input', updateCounters));
+  $('fUrl').addEventListener('input', () => { $('formError').textContent = ''; });
+  $('fUrl').addEventListener('change', () => {
+    const u = normalizeUrl($('fUrl').value);
+    if (u) $('fUrl').value = u;
+    if (u && !form.thumb && form.htmlCode == null && !form.capturing) {
+      setThumb(fallbackThumb($('fTitle').value || '앱'), 'fallback');
+      $('thumbStatus').textContent = '주소만 넣으면 화면을 자동으로 찍을 수 없어요. 기본 그림을 쓰거나 🖼 직접 그림을 올려 주세요.';
+    }
+  });
+  $('fPw').addEventListener('input', () => { $('fPw').value = $('fPw').value.replace(/\D/g, '').slice(0, 4); });
+  $('fTitle').addEventListener('input', () => {
+    if (form.thumbSource === 'fallback') setThumb(fallbackThumb($('fTitle').value || form.fileName || '앱'), 'fallback');
+  });
+
+  function setFileInfo() {
+    const drop = $('fileDrop');
+    if (form.htmlCode != null) {
+      drop.classList.add('has-file');
+      $('fileMain').textContent = form.fileName;
+      $('fileSub').textContent = `${fmtSize(new Blob([form.htmlCode]).size)} · 다른 파일로 바꾸려면 누르세요`;
+    } else if (form.mode === 'edit' && form.item.hasFile) {
+      drop.classList.remove('has-file');
+      $('fileMain').textContent = form.item.fileName || '지금 파일';
+      $('fileSub').textContent = '앱을 고쳤다면 새 html 파일을 올려 주세요 (안 올리면 그대로)';
+    } else {
+      drop.classList.remove('has-file');
+      $('fileMain').textContent = 'html 파일 고르기';
+      $('fileSub').textContent = '.html 파일만 · 최대 2MB · 끌어 놓아도 돼요';
+    }
+  }
+
+  function setThumb(dataUrl, source) {
+    form.thumb = dataUrl;
+    form.thumbSource = source;
+    const box = $('thumbPreview');
+    box.innerHTML = '';
+    if (dataUrl) box.appendChild(el('img', { src: dataUrl, alt: '썸네일 미리보기' }));
+    else box.appendChild(el('span', null, ['파일을 올리면', el('br'), '앱 화면이 여기에 나타나요']));
+  }
+
+  function updateRecaptureBtn() {
+    $('recaptureBtn').disabled = !!form.capturing ||
+      !(form.htmlCode != null || (form.mode === 'edit' && form.item && form.item.hasFile));
+  }
+
+  function openForm(mode, item, editPw) {
+    resetFormState();
+    form.mode = mode;
+    form.item = item || null;
+    form.editPw = editPw || '';
+    $('postForm').reset();
+    $('formError').textContent = '';
+    $('thumbStatus').textContent = '';
+    const isEdit = mode === 'edit';
+    $('formHeading').textContent = isEdit ? '앱 정보 고치기' : '앱 올리기';
+    $('submitBtn').textContent = isEdit ? '저장' : '올리기';
+    $('pwRow').classList.toggle('hidden', isEdit);
+    if (isEdit) {
+      $('fUrl').value = item.appUrl || '';
+      $('fTitle').value = item.appTitle;
+      $('fAuthor').value = item.author;
+      $('fDesc').value = item.description;
+      setThumb(item.thumb || null, 'existing');
+      if (!item.thumb) {
+        $('thumbStatus').textContent = item.hasFile
+          ? '썸네일이 없어요. 📸 다시 찍기를 눌러 보세요.'
+          : '썸네일이 없어요. 🖼 직접 그림을 올려 보세요.';
+      }
+    } else {
+      setThumb(null, null);
+      if (auth.user && auth.user.name) $('fAuthor').value = auth.user.name.slice(0, 20);
+    }
+    setFileInfo();
+    updateCounters();
+    updateRecaptureBtn();
+    openModal($('formModal'));
+    setTimeout(() => $('fTitle').focus(), 50);
+  }
+
+  $('formModal')._requestClose = async () => {
+    const dirty = form.mode === 'create'
+      ? ($('fTitle').value || $('fAuthor').value || $('fDesc').value || $('fUrl').value || form.htmlCode)
+      : true;
+    if (dirty && !(await confirmDialog('창을 닫을까요?', '적은 내용은 저장되지 않아요.', '닫기'))) return;
+    closeModal($('formModal'));
+  };
+  $('formModal')._onClose = () => { form.captureId++; form.capturing = null; };
+
+  $('writeBtn').addEventListener('click', () => openForm('create'));
+
+  /* 파일 고르기 */
+  async function handleHtmlFile(file) {
+    $('formError').textContent = '';
+    if (!file) return;
+    if (!/\.html?$/i.test(file.name)) { $('formError').textContent = 'html 파일만 올릴 수 있어요.'; return; }
+    if (file.size > MAX_HTML_BYTES) { $('formError').textContent = `파일이 너무 커요(최대 2MB). 지금 파일은 ${fmtSize(file.size)}예요.`; return; }
+    let text;
+    try { text = await file.text(); } catch (e) { $('formError').textContent = '파일을 읽지 못했어요. 다시 골라 주세요.'; return; }
+    if (!text.trim()) { $('formError').textContent = '빈 파일이에요. 다른 파일을 골라 주세요.'; return; }
+    form.htmlCode = text;
+    form.fileName = file.name;
+    form.captureHtml = text;
+    setFileInfo();
+    if (!$('fTitle').value.trim()) {
+      const m = /<title[^>]*>([^<]{1,60})<\/title>/i.exec(text);
+      if (m && m[1].trim()) { $('fTitle').value = m[1].trim().slice(0, 30); updateCounters(); }
+    }
+    if (form.thumbSource !== 'manual') runCapture();
+    else updateRecaptureBtn();
+  }
+
+  $('fFile').addEventListener('change', () => {
+    const f = $('fFile').files[0];
+    $('fFile').value = '';
+    handleHtmlFile(f);
+  });
+  const drop = $('fileDrop');
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('drag'); }));
+  drop.addEventListener('drop', (e) => handleHtmlFile(e.dataTransfer.files[0]));
+
+  /* 썸네일 직접 올리기 */
+  $('fThumb').addEventListener('change', async () => {
+    const f = $('fThumb').files[0];
+    $('fThumb').value = '';
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { $('thumbStatus').textContent = '그림 파일만 올릴 수 있어요.'; return; }
+    if (f.size > MAX_IMAGE_BYTES) { $('thumbStatus').textContent = '그림이 너무 커요(최대 10MB).'; return; }
+    try {
+      const url = await readAsDataUrl(f);
+      form.captureId++;   // 진행 중인 자동 촬영은 무시
+      form.capturing = null;
+      setThumb(await toThumb(url), 'manual');
+      $('thumbStatus').textContent = '🖼 직접 올린 그림을 썸네일로 쓸게요.';
+    } catch (e) {
+      $('thumbStatus').textContent = '그림을 읽지 못했어요. 다른 그림을 골라 주세요.';
+    }
+    updateRecaptureBtn();
+  });
+
+  $('recaptureBtn').addEventListener('click', async () => {
+    if (form.captureHtml == null && form.mode === 'edit') {
+      $('thumbStatus').textContent = '앱을 불러오는 중이에요...';
+      $('recaptureBtn').disabled = true;
+      try {
+        form.captureHtml = (await getCode(form.item)).code;
+      } catch (err) {
+        $('thumbStatus').textContent = err.message;
+        updateRecaptureBtn();
+        return;
+      }
+    }
+    runCapture();
+  });
+
+  function readAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+      r.readAsDataURL(file);
+    });
+  }
+
+  /* ---------- 썸네일 자동 촬영 ---------- */
+  function runCapture() {
+    const id = ++form.captureId;
+    const box = $('thumbPreview');
+    box.innerHTML = '';
+    box.appendChild(el('div', { class: 'spinner' }));
+    $('thumbStatus').textContent = '📸 앱 화면을 찍는 중이에요... (약 3초)';
+    const p = (async () => {
+      const raw = await captureThumb(form.captureHtml);
+      if (id !== form.captureId) return;
+      let thumb = null;
+      if (raw) { try { thumb = await toThumb(raw, true); } catch (e) { thumb = null; } }
+      if (id !== form.captureId) return;
+      if (thumb) {
+        setThumb(thumb, 'auto');
+        $('thumbStatus').textContent = '✅ 앱 화면을 찍었어요! 마음에 안 들면 직접 그림을 올려도 돼요.';
+      } else {
+        setThumb(fallbackThumb($('fTitle').value || form.fileName || '앱'), 'fallback');
+        $('thumbStatus').textContent = '화면을 찍지 못해서 기본 그림을 만들었어요. 🖼 직접 그림을 올려도 돼요.';
+      }
+    })();
+    form.capturing = p;
+    updateRecaptureBtn();
+    p.finally(() => {
+      if (form.capturing === p) form.capturing = null;
+      updateRecaptureBtn();
+    });
+  }
+
+  function captureScript(token) {
+    return '\n<script src="' + CAPTURE_LIB_URL + '"><\/script>\n<script>(function(){' +
+      'var T=' + JSON.stringify(token) + ';' +
+      'function send(d){try{parent.postMessage({__thumbToken:T,dataUrl:d||null},"*");}catch(e){}}' +
+      'function clear(c){return !c||c==="transparent"||c==="rgba(0, 0, 0, 0)";}' +
+      'setTimeout(function(){try{' +
+        'if(!window.htmlToImage){send(null);return;}' +
+        'var root=document.documentElement;' +
+        'var bg=getComputedStyle(document.body||root).backgroundColor;' +
+        'if(clear(bg)){bg=getComputedStyle(root).backgroundColor;}' +
+        'if(clear(bg)){bg="#ffffff";}' +
+        'var o={width:800,height:600,pixelRatio:1,quality:0.85,backgroundColor:bg};' +
+        'htmlToImage.toJpeg(root,o)' +
+        '.catch(function(){o.skipFonts=true;return htmlToImage.toJpeg(root,o);})' +
+        '.then(send).catch(function(){send(null);});' +
+      '}catch(e){send(null);}},' + CAPTURE_DELAY + ');' +
+      '})();<\/script>\n';
+  }
+
+  /** 숨겨진 sandbox iframe 에서 앱을 실행하고 화면을 찍어 data URL 로 돌려줌 (실패 시 null) */
+  function captureThumb(html) {
+    return new Promise((resolve) => {
+      if (!html) { resolve(null); return; }
+      const token = 'cap_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+      const frame = el('iframe', { sandbox: 'allow-scripts', class: 'capture-frame', 'aria-hidden': 'true', tabindex: '-1' });
+      let finished = false;
+      const finish = (v) => {
+        if (finished) return;
+        finished = true;
+        window.removeEventListener('message', onMsg);
+        clearTimeout(timer);
+        frame.remove();
+        resolve(v);
+      };
+      const onMsg = (e) => {
+        if (e.source !== frame.contentWindow) return;
+        const d = e.data;
+        if (!d || d.__thumbToken !== token) return;
+        finish(typeof d.dataUrl === 'string' && d.dataUrl.startsWith('data:image/') ? d.dataUrl : null);
+      };
+      window.addEventListener('message', onMsg);
+      const timer = setTimeout(() => finish(null), CAPTURE_TIMEOUT);
+      frame.srcdoc = html + captureScript(token);
+      document.body.appendChild(frame);
+    });
+  }
+
+  /** 그림을 400×300 JPEG 로 (가운데 맞춰 자르기) */
+  function toThumb(src, rejectBlank) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = THUMB_W; c.height = THUMB_H;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, THUMB_W, THUMB_H);
+          const s = Math.max(THUMB_W / img.width, THUMB_H / img.height);
+          const w = img.width * s, h = img.height * s;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, (THUMB_W - w) / 2, (THUMB_H - h) / 2, w, h);
+          if (rejectBlank && isBlankCanvas(ctx)) { resolve(null); return; }
+          resolve(c.toDataURL('image/jpeg', 0.7));
+        } catch (e) { reject(e); }
+      };
+      img.onerror = () => reject(new Error('image'));
+      img.src = src;
+    });
+  }
+
+  /** 화면 전체가 거의 한 가지 색인지 (앱이 아직 그려지지 않은 경우) */
+  function isBlankCanvas(ctx) {
+    const d = ctx.getImageData(0, 0, THUMB_W, THUMB_H).data;
+    const r0 = d[0], g0 = d[1], b0 = d[2];
+    let diff = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4 * 7) {
+      n++;
+      if (Math.abs(d[i] - r0) + Math.abs(d[i + 1] - g0) + Math.abs(d[i + 2] - b0) > 24) diff++;
+    }
+    return diff / n < 0.003;
+  }
+
+  /** 기본 썸네일: 앱 제목 첫 글자 + 파스텔 배경 */
+  function fallbackThumb(title) {
+    const c = document.createElement('canvas');
+    c.width = THUMB_W; c.height = THUMB_H;
+    const ctx = c.getContext('2d');
+    const [a, b] = gradOf(title || '?');
+    const bg = ctx.createLinearGradient(0, 0, THUMB_W, THUMB_H);
+    bg.addColorStop(0, a); bg.addColorStop(1, b);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, THUMB_W, THUMB_H);
+    ctx.fillStyle = 'rgba(255,255,255,.12)';
+    ctx.beginPath(); ctx.arc(340, 40, 120, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(40, 290, 90, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+    ctx.fillStyle = '#ffffff';
+    roundRect(ctx, 145, 44, 110, 110, 26); ctx.fill();
+    ctx.restore();
+    const ig = ctx.createLinearGradient(145, 44, 255, 154);
+    ig.addColorStop(0, a); ig.addColorStop(1, b);
+    ctx.fillStyle = ig;
+    roundRect(ctx, 151, 50, 98, 98, 22); ctx.fill();
+    const font = '"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `800 54px ${font}`;
+    ctx.fillText(firstChar(title), 200, 101);
+    ctx.font = `800 26px ${font}`;
+    let t = String(title || '').trim();
+    const full = t;
+    while (t.length > 1 && ctx.measureText(t + '…').width > THUMB_W - 60) t = t.slice(0, -1);
+    ctx.fillText(t === full ? t : t + '…', THUMB_W / 2, 200);
+    ctx.font = `600 15px ${font}`;
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.fillText('우리 반 앱스토어', THUMB_W / 2, 236);
+    return c.toDataURL('image/jpeg', 0.85);
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  /* ---------- 저장 ---------- */
+  $('postForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (state.busy) return;
+    const err = $('formError');
+    err.textContent = '';
+    const v = {
+      appTitle: $('fTitle').value.replace(/\s+/g, ' ').trim(),
+      author: $('fAuthor').value.replace(/\s+/g, ' ').trim(),
+      description: $('fDesc').value.trim()
+    };
+    const isEdit = form.mode === 'edit';
+    const fail = (msg, focusId) => { err.textContent = msg; if (focusId) $(focusId).focus(); };
+    if (!v.appTitle) return fail('앱 제목을 적어 주세요.', 'fTitle');
+    if (!v.author) return fail('만든 사람 이름을 적어 주세요.', 'fAuthor');
+    if (!v.description) return fail('앱 소개를 적어 주세요.', 'fDesc');
+    const rawUrl = $('fUrl').value.trim();
+    const appUrl = normalizeUrl(rawUrl);
+    if (rawUrl && !appUrl) return fail('배포한 주소가 올바르지 않아요. https:// 로 시작하는 주소를 넣어 주세요.', 'fUrl');
+    v.appUrl = appUrl || '';
+    const hasFile = form.htmlCode != null || (isEdit && form.item.hasFile);
+    if (!hasFile && !v.appUrl) return fail('html 파일이나 배포한 주소 중 하나는 꼭 넣어 주세요.');
+    if (!isEdit && !/^\d{4}$/.test($('fPw').value)) return fail('비밀번호는 숫자 4자리로 정해 주세요.', 'fPw');
+
+    if (form.capturing) {
+      setBusy('썸네일을 찍는 중이에요...');
+      await form.capturing;
+    }
+    if (form.thumbSource === 'fallback' || (!form.thumb && !isEdit)) {
+      setThumb(fallbackThumb(v.appTitle), 'fallback');
+    }
+
+    setBusy(isEdit ? '고친 내용을 저장하는 중이에요...' : '앱을 올리는 중이에요...');
+    try {
+      if (!isEdit) {
+        await callServer('createPost', Object.assign({}, v, {
+          password: $('fPw').value,
+          fileName: form.fileName,
+          htmlCode: form.htmlCode,
+          thumbDataUrl: form.thumb
+        }));
+        closeModal($('formModal'));
+        setBusy(null);
+        toast('✅ 앱을 올렸어요. 친구들이 볼 수 있어요!');
+        $('searchInput').value = '';
+        state.keyword = '';
+        loadPage(1, true);
+      } else {
+        const payload = Object.assign({}, v);
+        if (form.htmlCode != null) { payload.htmlCode = form.htmlCode; payload.fileName = form.fileName; }
+        if (form.thumbSource !== 'existing' && form.thumb) payload.thumbDataUrl = form.thumb;
+        await callServer('updatePost', form.item.id, payload, form.editPw, state.adminPw);
+        codeCache.delete(form.item.id);
+        closeModal($('formModal'));
+        setBusy(null);
+        toast('💾 고친 내용을 저장했어요!');
+        loadPage(state.page);
+      }
+    } catch (ex) {
+      setBusy(null);
+      err.textContent = ex.message;
+    } finally {
+      setBusy(null);
+    }
+  });
+
+  /* ===================== 선생님 메뉴 ===================== */
+  $('adminBtn').addEventListener('click', async () => {
+    if (!isAdmin()) {
+      if (await ensureAdmin()) loadPage(state.page);
+      return;
+    }
+    const choice = await menuDialog('👩‍🏫 선생님 메뉴', [
+      { label: '✏️ 게시판 제목 바꾸기', value: 'title' },
+      { label: '🔑 관리자 비밀번호 바꾸기', value: 'pw' },
+      { label: '🚪 선생님 모드 끝내기', value: 'logout', danger: true }
+    ]);
+    if (choice === 'title') $('editTitleBtn').click();
+    else if (choice === 'pw') changeAdminPw();
+    else if (choice === 'logout') {
+      setAdmin('');
+      toast('선생님 모드를 끝냈어요.');
+      loadPage(state.page);
+    }
+  });
+
+  async function changeAdminPw() {
+    const r = await dialog({
+      title: '🔑 관리자 비밀번호 바꾸기',
+      message: '학생들이 짐작하기 어려운 비밀번호로 정해 주세요.',
+      inputs: [
+        { name: 'pw1', label: '새 비밀번호 (4~30자)', type: 'password', maxLength: 30 },
+        { name: 'pw2', label: '새 비밀번호 한 번 더', type: 'password', maxLength: 30 }
+      ],
+      okText: '바꾸기',
+      validate: (v) => {
+        if (v.pw1.length < 4) return '4자 이상으로 정해 주세요.';
+        if (v.pw1 !== v.pw2) return '두 비밀번호가 서로 달라요.';
+        return '';
+      }
+    });
+    if (!r) return;
+    setBusy('바꾸는 중이에요...');
+    try {
+      await callServer('changeAdminPassword', state.adminPw, r.pw1);
+      setAdmin(r.pw1);
+      toast('관리자 비밀번호를 바꿨어요.');
+    } catch (err) {
+      toast(err.message, true);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  /* ===================== 시작 ===================== */
+  setAdmin(state.adminPw);
+  let saved = '';
+  try { saved = sessionStorage.getItem('wab_token') || ''; } catch (e) { saved = ''; }
+  if (!configProblem() && setToken(saved)) {   // 새로고침해도 로그인 유지 (1시간 이내)
+    hideLogin();
+    renderUser();
+    startApp();
+  } else {
+    document.body.classList.add('no-scroll');
+  }
+  initGoogleLogin(0);
+})();
+</script>
+</body>
+</html>

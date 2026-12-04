@@ -90,7 +90,8 @@
 
   /* ---------- 본문 ---------- */
   main { max-width: 1320px; margin: 0 auto; padding: 22px 20px 40px; }
-  .brand { min-width: 0; }
+  .brand { min-width: 0; flex: 0 1 auto; overflow: hidden; }
+  @media (max-width: 1100px) { .brand-count .pre { display: none; } }
   .brand-text { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
   .brand-title { font-weight: 800; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .brand-count { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
@@ -341,6 +342,47 @@
   .user-name { font-size: 13px; font-weight: 600; max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   @media (max-width: 900px) { .user-name { display: none; } }
   .chip.mine { background: rgba(10, 132, 255, .12); color: var(--blue); }
+  .badge.guest { background: rgba(255, 149, 0, .14); color: #B25E00; }
+
+  /* 가입 신청 / 대기 */
+  .login-card .account { display: flex; align-items: center; gap: 10px; justify-content: center; margin: -10px 0 18px; font-size: 13.5px; color: var(--muted); }
+  .login-card form { text-align: left; }
+  .kind-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .kind-group label { position: relative; }
+  .kind-group input { position: absolute; opacity: 0; pointer-events: none; }
+  .kind-group span { display: block; text-align: center; padding: 9px 0; border-radius: 11px; background: var(--fill); font-weight: 700; font-size: 14px; cursor: pointer; transition: background .15s, color .15s; }
+  .kind-group input:checked + span { background: var(--blue); color: #fff; }
+  .kind-group input:focus-visible + span { box-shadow: 0 0 0 3px rgba(10, 132, 255, .4); }
+  .gate-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+  .gate-actions .btn { width: 100%; }
+  .gate-icon { font-size: 48px; line-height: 1; margin-bottom: 12px; }
+  .apply-info { background: var(--fill); border-radius: 14px; padding: 12px 14px; text-align: left; font-size: 14px; margin-top: -4px; word-break: break-all; }
+  .apply-info div + div { margin-top: 4px; }
+  .apply-info b { display: inline-block; min-width: 54px; color: var(--muted); font-weight: 600; }
+  .login-busy { display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+
+  /* 회원 관리 */
+  .count-dot { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--red); color: #fff; font-size: 12px; font-weight: 800; }
+  .mm-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .segmented { display: inline-flex; background: var(--fill); border-radius: 11px; padding: 3px; gap: 2px; }
+  .segmented button { border: 0; background: transparent; padding: 7px 14px; border-radius: 9px; font-weight: 700; font-size: 14px; color: var(--ink-2); }
+  .segmented button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+  .member-list { display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--line); gap: 1px; }
+  .member-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #fff; flex-wrap: wrap; }
+  .member-row .m-info { flex: 1 1 220px; min-width: 0; }
+  .member-row .m-name { font-weight: 800; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .member-row .m-sub { font-size: 12.5px; color: var(--muted); word-break: break-all; }
+  .member-row .m-note { font-size: 13px; color: var(--ink-2); margin-top: 2px; word-break: keep-all; }
+  .member-row .m-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .member-row select { height: 34px; border-radius: 10px; border: 0; background: var(--fill); padding: 0 10px; font-weight: 700; font-size: 14px; }
+  .role-chip { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px; }
+  .role-admin { background: rgba(10, 132, 255, .12); color: var(--blue); }
+  .role-member { background: rgba(52, 199, 89, .14); color: #1E8E3E; }
+  .role-guest { background: rgba(255, 149, 0, .14); color: #B25E00; }
+  .role-pending { background: rgba(255, 59, 48, .12); color: var(--red); }
+  .role-blocked { background: #E5E5EA; color: #6E6E73; }
+  .member-empty { background: #fff; padding: 36px 16px; text-align: center; color: var(--muted); }
+
 
   .capture-frame { position: fixed; left: -10000px; top: 0; width: 800px; height: 600px; border: 0; pointer-events: none; }
 
@@ -353,7 +395,7 @@
 <body>
 
 <div id="loginScreen" class="login-screen" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
-  <div class="login-card">
+  <div id="loginCard" class="login-card">
     <svg class="brand-logo" viewBox="0 0 34 34" aria-hidden="true">
       <defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36A8FF"/><stop offset="1" stop-color="#6B5CFF"/></linearGradient></defs>
       <rect width="34" height="34" rx="9" fill="url(#lg2)"/>
@@ -363,12 +405,59 @@
       <rect x="18.5" y="18.5" width="7.5" height="7.5" rx="3.75" fill="#fff"/>
     </svg>
     <h1 id="loginTitle">우리 반 앱스토어</h1>
-    <p>구글 계정으로 로그인하면 친구들이 만든 앱을 구경하고 내 앱도 올릴 수 있어요.</p>
+    <p>구글 계정으로 로그인하고 선생님의 승인을 받으면, 친구들이 만든 앱을 구경할 수 있어요.</p>
     <div id="gsiBtn" class="gsi-box"><div class="spinner"></div></div>
+    <div id="loginBusy" class="login-busy hidden"><div class="spinner"></div><span>회원 정보를 확인하는 중이에요…</span></div>
     <p id="loginError" class="login-error" role="alert"></p>
     <div class="login-foot">🔒 로그인 정보는 우리 반 게시판에서만 쓰여요.</div>
   </div>
+
+  <div id="signupCard" class="login-card hidden">
+    <div class="gate-icon" aria-hidden="true">📝</div>
+    <h1>가입 신청</h1>
+    <p>선생님이 확인하고 승인하면 게시판을 쓸 수 있어요.</p>
+    <div class="account"><span id="suAvatar"></span><span id="suEmail"></span></div>
+    <form id="signupForm" novalidate>
+      <label class="field">
+        <span class="field-label"><span>이름 <span class="req">*</span></span></span>
+        <input id="suName" type="text" maxlength="20" autocomplete="off" placeholder="김하늘">
+      </label>
+      <div class="field">
+        <span class="field-label"><span>구분 <span class="req">*</span></span></span>
+        <div class="kind-group" role="radiogroup" aria-label="구분">
+          <label><input type="radio" name="suKind" value="학생"><span>학생</span></label>
+          <label><input type="radio" name="suKind" value="학부모"><span>학부모</span></label>
+          <label><input type="radio" name="suKind" value="교사"><span>교사</span></label>
+          <label><input type="radio" name="suKind" value="기타"><span>기타</span></label>
+        </div>
+      </div>
+      <label class="field">
+        <span class="field-label"><span>선생님께 한마디</span></span>
+        <input id="suNote" type="text" maxlength="60" autocomplete="off" placeholder="5학년 2반 / 김하늘 엄마">
+        <span class="hint">선생님이 누구인지 알아볼 수 있게 반이나 관계를 적어 주세요.</span>
+      </label>
+      <p id="signupError" class="login-error" role="alert"></p>
+      <div class="gate-actions">
+        <button id="signupSubmit" class="btn primary big" type="submit">가입 신청하기</button>
+        <button class="btn" type="button" data-logout>다른 계정으로 로그인</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="waitCard" class="login-card hidden">
+    <div class="gate-icon" id="waitIcon" aria-hidden="true">⏳</div>
+    <h1 id="waitTitle">승인을 기다리고 있어요</h1>
+    <p id="waitMsg">선생님이 가입 신청을 확인하면 게시판을 쓸 수 있어요.</p>
+    <div id="waitInfo" class="apply-info"></div>
+    <p id="waitError" class="login-error" role="alert"></p>
+    <div class="gate-actions">
+      <button id="waitCheckBtn" class="btn primary" type="button">승인됐는지 확인하기</button>
+      <button id="waitEditBtn" class="btn" type="button">신청 내용 고치기</button>
+      <button class="btn" type="button" data-logout>로그아웃</button>
+    </div>
+  </div>
 </div>
+
 
 <header class="topbar">
   <div class="topbar-inner">
@@ -387,7 +476,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
         </button>
         <span id="countBadge" class="brand-count"></span>
-        <span id="adminBadge" class="badge hidden">선생님 모드</span>
+        <span id="adminBadge" class="badge hidden"></span>
       </span>
     </div>
     <form id="searchForm" class="search" role="search">
@@ -396,6 +485,7 @@
       <button class="btn small" type="submit">검색</button>
     </form>
     <button id="writeBtn" class="btn accent" type="button">＋ 앱 올리기</button>
+    <button id="manageBtn" class="btn small hidden" type="button">회원 관리 <span id="pendingDot" class="count-dot hidden">0</span></button>
     <div id="userBox" class="user-box hidden">
       <span id="userAvatar"></span>
       <span id="userName" class="user-name"></span>
@@ -413,9 +503,7 @@
   <nav id="pager" class="pager" aria-label="페이지"></nav>
 </main>
 
-<footer>
-  <button id="adminBtn" class="link-btn" type="button">🔒 선생님 메뉴</button>
-</footer>
+<footer>우리 반 앱스토어 · 교육용으로만 사용해요</footer>
 
 <!-- 글쓰기 / 고치기 -->
 <div id="formModal" class="modal hidden" data-backdrop="no" role="dialog" aria-modal="true" aria-labelledby="formHeading">
@@ -464,16 +552,6 @@
             </label>
           </div>
 
-          <div id="pwRow">
-            <div class="group-label">비밀번호</div>
-            <div class="group">
-              <label class="field">
-                <span class="field-label"><span>숫자 4자리 <span class="req">*</span></span></span>
-                <input id="fPw" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••">
-                <span class="hint">🔑 지금 로그인한 계정으로는 비밀번호 없이 고칠 수 있어요. 다른 계정이나 기기에서 고칠 때를 대비해 기억해 두세요.</span>
-              </label>
-            </div>
-          </div>
         </div>
 
         <div class="thumb-box">
@@ -497,7 +575,25 @@
   </div>
 </div>
 
+<!-- 회원 관리 -->
+<div id="membersModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mmTitle">
+  <div class="modal-box wide">
+    <button class="close-x" type="button" data-close aria-label="닫기">×</button>
+    <h2 id="mmTitle">회원 관리</h2>
+    <div class="mm-bar">
+      <div class="segmented">
+        <button type="button" data-filter="pending" class="on">승인 대기 <span id="mmPendingNum"></span></button>
+        <button type="button" data-filter="all">모든 회원</button>
+      </div>
+      <button id="mmTitleBtn" class="btn small" type="button">게시판 제목 바꾸기</button>
+    </div>
+    <div id="memberList" class="member-list"></div>
+    <p class="hint" style="margin-top:12px">회원: 앱 구경·올리기 · 게스트: 구경만 · 차단: 들어올 수 없음 · 거절·삭제하면 다시 가입 신청할 수 있어요.</p>
+  </div>
+</div>
+
 <!-- 상세 보기 -->
+
 <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true">
   <div class="modal-box wide">
     <button class="close-x" type="button" data-close aria-label="닫기">×</button>
@@ -537,7 +633,7 @@
   /* ===================== 상태 ===================== */
   const state = {
     page: 1, keyword: '', total: 0, totalPages: 1, pageSize: 25,
-    items: [], title: '', busy: false, adminPw: loadAdminPw()
+    items: [], title: '', busy: false, role: '', me: null, pendingCount: 0
   };
   const codeCache = new Map();
   let loadSeq = 0;
@@ -608,21 +704,28 @@
     $('busyText').textContent = msg || '';
   }
 
-  /* ===================== 관리자 상태 ===================== */
-  function loadAdminPw() {
-    try { return sessionStorage.getItem('wab_admin') || ''; } catch (e) { return ''; }
+  /* ===================== 등급 ===================== */
+  const isAdmin = () => state.role === 'admin';
+  const canWrite = () => state.role === 'admin' || state.role === 'member';
+
+  function applyRole() {
+    $('writeBtn').classList.toggle('hidden', !canWrite());
+    $('manageBtn').classList.toggle('hidden', !isAdmin());
+    $('editTitleBtn').classList.toggle('hidden', !isAdmin());
+    const badge = $('adminBadge');
+    badge.classList.toggle('hidden', !(isAdmin() || state.role === 'guest'));
+    badge.classList.toggle('guest', state.role === 'guest');
+    badge.textContent = isAdmin() ? '관리자' : (state.role === 'guest' ? '게스트' : '');
+    badge.title = state.role === 'guest' ? '게스트는 앱을 볼 수만 있어요' : '';
   }
-  function setAdmin(pw) {
-    state.adminPw = pw || '';
-    try {
-      if (pw) sessionStorage.setItem('wab_admin', pw);
-      else sessionStorage.removeItem('wab_admin');
-    } catch (e) { /* 저장소를 못 쓰면 이 탭에서만 기억 */ }
-    $('adminBadge').classList.toggle('hidden', !pw);
-    $('editTitleBtn').classList.toggle('hidden', !pw);
-    $('adminBtn').textContent = pw ? '👩‍🏫 선생님 메뉴 (로그인됨)' : '🔒 선생님 메뉴';
+
+  function setPending(n) {
+    state.pendingCount = Number(n) || 0;
+    const dot = $('pendingDot');
+    dot.textContent = String(state.pendingCount);
+    dot.classList.toggle('hidden', !state.pendingCount);
+    $('mmPendingNum').textContent = state.pendingCount ? '(' + state.pendingCount + ')' : '';
   }
-  const isAdmin = () => !!state.adminPw;
 
   /* ===================== 서버 호출 ===================== */
   /* ===================== 구글 로그인 ===================== */
@@ -671,11 +774,26 @@
     $('userName').title = u.email;
   }
 
+  function showGate(which) {
+    ['loginCard', 'signupCard', 'waitCard'].forEach((id) => $(id).classList.toggle('hidden', id !== which));
+    $('loginScreen').classList.remove('hidden');
+    document.body.classList.add('no-scroll');
+  }
+
+  function setLoginBusy(on) {
+    $('loginBusy').classList.toggle('hidden', !on);
+    $('gsiBtn').classList.toggle('hidden', on);
+  }
+
   function showLogin(message) {
     setToken('');
     renderUser();
+    state.role = '';
+    applyRole();
+    setLoginBusy(false);
     $('loginError').textContent = message || '';
-    $('loginScreen').classList.remove('hidden');
+    showGate('loginCard');
+
     document.body.classList.add('no-scroll');
     try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.prompt(); } catch (e) { /* 무시 */ }
   }
@@ -690,17 +808,112 @@
       $('loginError').textContent = '로그인하지 못했어요. 다시 해 보세요.';
       return;
     }
-    hideLogin();
     renderUser();
-    startApp();
+    checkMe();
   }
 
-  function startApp() {
-    $('loginError').textContent = '';
-    callServer('getBoardInfo').then((d) => applyTitle(d.title)).catch(() => {});
-    loadPage(auth.started ? state.page : 1);
-    auth.started = true;
+  /** 내 등급을 확인하고 알맞은 화면을 보여줌 */
+  async function checkMe(quiet) {
+    if (!quiet) { showGate('loginCard'); setLoginBusy(true); $('loginError').textContent = ''; }
+    let d;
+    try {
+      d = await callServer('me');
+    } catch (err) {
+      setLoginBusy(false);
+      if (auth.token) { showGate('loginCard'); $('loginError').textContent = err.message; }
+      return null;
+    }
+    setLoginBusy(false);
+    state.me = d.member;
+    applyTitle(d.title);
+    const m = d.member;
+    if (!m) {
+      openSignup();
+    } else if (m.role === 'pending' || m.role === 'blocked') {
+      openWait(m);
+    } else {
+      const firstTime = !auth.started;
+      state.role = m.role;
+      applyRole();
+      setPending(d.pendingCount);
+      hideLogin();
+      loadPage(firstTime ? 1 : state.page);
+      auth.started = true;
+      if (isAdmin() && d.pendingCount && firstTime) toast(`가입 신청 ${d.pendingCount}건이 승인을 기다려요.`);
+    }
+    return m;
   }
+
+  function openSignup() {
+    const u = auth.user || {};
+    const m = state.me || {};
+    $('suEmail').textContent = u.email || '';
+    const av = $('suAvatar');
+    av.innerHTML = '';
+    av.appendChild(u.picture
+      ? el('img', { class: 'user-avatar', src: u.picture, alt: '', referrerpolicy: 'no-referrer' })
+      : el('span', { class: 'user-avatar' }, firstChar(u.name || u.email)));
+    $('suName').value = (m.name || u.name || '').slice(0, 20);
+    $('suNote').value = m.note || '';
+    document.querySelectorAll('input[name=suKind]').forEach((r) => { r.checked = r.value === m.kind; });
+    $('signupError').textContent = '';
+    showGate('signupCard');
+    setTimeout(() => $('suName').focus(), 50);
+  }
+
+  function openWait(m) {
+    const blocked = m.role === 'blocked';
+    $('waitIcon').textContent = blocked ? '🚫' : '⏳';
+    $('waitTitle').textContent = blocked ? '사용할 수 없는 계정이에요' : '승인을 기다리고 있어요';
+    $('waitMsg').textContent = blocked
+      ? '이 계정으로는 게시판을 쓸 수 없어요. 궁금한 점은 선생님께 문의해 주세요.'
+      : '선생님이 가입 신청을 확인하면 게시판을 쓸 수 있어요. 승인된 뒤 아래 버튼을 누르거나 다시 들어와 주세요.';
+    const info = $('waitInfo');
+    info.innerHTML = '';
+    info.append(
+      el('div', null, [el('b', null, '계정'), (auth.user && auth.user.email) || '']),
+      el('div', null, [el('b', null, '이름'), m.name || '']),
+      el('div', null, [el('b', null, '구분'), m.kind || ''])
+    );
+    if (m.note) info.append(el('div', null, [el('b', null, '한마디'), m.note]));
+    $('waitEditBtn').classList.toggle('hidden', blocked);
+    $('waitCheckBtn').classList.toggle('hidden', blocked);
+    $('waitError').textContent = '';
+    showGate('waitCard');
+  }
+
+  $('signupForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('suName').value.replace(/\s+/g, ' ').trim();
+    const kindEl = document.querySelector('input[name=suKind]:checked');
+    const note = $('suNote').value.replace(/\s+/g, ' ').trim();
+    const err = $('signupError');
+    if (!name) { err.textContent = '이름을 적어 주세요.'; $('suName').focus(); return; }
+    if (!kindEl) { err.textContent = '학생·학부모·교사·기타 중에서 골라 주세요.'; return; }
+    err.textContent = '';
+    $('signupSubmit').disabled = true;
+    $('signupSubmit').textContent = '보내는 중…';
+    try {
+      const m = await callServer('signup', { name, kind: kindEl.value, note });
+      state.me = m;
+      if (m.role === 'pending' || m.role === 'blocked') openWait(m);
+      else checkMe();
+    } catch (ex) {
+      err.textContent = ex.message;
+    } finally {
+      $('signupSubmit').disabled = false;
+      $('signupSubmit').textContent = '가입 신청하기';
+    }
+  });
+
+  $('waitCheckBtn').addEventListener('click', async () => {
+    $('waitCheckBtn').disabled = true;
+    const m = await checkMe(true);
+    $('waitCheckBtn').disabled = false;
+    if (m && m.role === 'pending') $('waitError').textContent = '아직 승인 전이에요. 조금만 기다려 주세요.';
+  });
+  $('waitEditBtn').addEventListener('click', openSignup);
+  document.querySelectorAll('input[name=suKind]').forEach((r) => r.addEventListener('change', () => { $('signupError').textContent = ''; }));
 
   function initGoogleLogin(tries) {
     const problem = configProblem();
@@ -733,15 +946,20 @@
     if (!auth.token) google.accounts.id.prompt();
   }
 
-  $('logoutBtn').addEventListener('click', () => {
+  function doLogout() {
     try { google.accounts.id.disableAutoSelect(); } catch (e) { /* 무시 */ }
-    setAdmin('');
     codeCache.clear();
     state.items = [];
+    state.me = null;
+    auth.started = false;
+    closeAllModals();
     $('grid').innerHTML = '';
     $('pager').innerHTML = '';
     showLogin('로그아웃했어요.');
-  });
+  }
+  $('logoutBtn').addEventListener('click', doLogout);
+  document.querySelectorAll('[data-logout]').forEach((b) => b.addEventListener('click', doLogout));
+
 
   /* ===================== 서버 호출 ===================== */
   async function callServer(fn, ...args) {
@@ -767,7 +985,7 @@
     if (r && r.ok) return r.data;
     const msg = (r && r.message) || '알 수 없는 문제가 생겼어요.';
     if (r && r.code === 'AUTH') { showLogin(msg); throw new Error(msg); }
-    if (/관리자 비밀번호가 틀렸/.test(msg) && isAdmin()) setAdmin('');
+    if (r && r.code === 'ACCESS' && fn !== 'me') { closeAllModals(); checkMe(); }
     throw new Error(msg);
   }
 
@@ -785,6 +1003,9 @@
     if (i >= 0) modalStack.splice(i, 1);
     if (!modalStack.length) document.body.classList.remove('no-scroll');
     if (typeof m._onClose === 'function') m._onClose();
+  }
+  function closeAllModals() {
+    modalStack.slice().reverse().forEach((m) => { closeModal(m); if (!m.id) m.remove(); });
   }
   function requestClose(m) {
     if (typeof m._requestClose === 'function') m._requestClose();
@@ -855,70 +1076,9 @@
     });
   }
 
-  async function askPin(title, message) {
-    const r = await dialog({
-      title, message,
-      inputs: [{ name: 'pw', label: '비밀번호 4자리', type: 'password', numeric: true, maxLength: 4, placeholder: '••••' }],
-      validate: (v) => (/^\d{4}$/.test(v.pw) ? '' : '숫자 4자리를 입력해 주세요.')
-    });
-    return r ? r.pw : null;
-  }
-
-  async function askAdminPw() {
-    const r = await dialog({
-      title: '🔒 선생님 확인',
-      message: '관리자 비밀번호를 입력하세요.',
-      inputs: [{ name: 'pw', label: '관리자 비밀번호', type: 'password', maxLength: 30 }],
-      validate: (v) => (v.pw ? '' : '비밀번호를 입력해 주세요.')
-    });
-    return r ? r.pw : null;
-  }
-
   async function confirmDialog(title, message, okText, danger) {
     const r = await dialog({ title, message, okText: okText || '확인', danger });
     return !!r;
-  }
-
-  function menuDialog(title, options) {
-    return new Promise((resolve) => {
-      const m = el('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' });
-      let finished = false;
-      const done = (v) => {
-        if (finished) return;
-        finished = true;
-        closeModal(m);
-        m.remove();
-        resolve(v);
-      };
-      m.appendChild(el('div', { class: 'modal-box small' }, [
-        el('button', { class: 'close-x', type: 'button', 'aria-label': '닫기', onclick: () => done(null) }, '×'),
-        el('h2', null, title),
-        el('div', { class: 'menu-list' }, options.map((o) =>
-          el('button', { type: 'button', class: 'btn' + (o.danger ? ' danger' : ''), onclick: () => done(o.value) }, o.label)))
-      ]));
-      m._requestClose = () => done(null);
-      document.body.appendChild(m);
-      openModal(m);
-    });
-  }
-
-  /** 관리자이면 true, 아니면 비밀번호를 물어 확인 */
-  async function ensureAdmin() {
-    if (isAdmin()) return true;
-    const pw = await askAdminPw();
-    if (pw == null) return false;
-    setBusy('확인하는 중이에요...');
-    try {
-      await callServer('verifyAdmin', pw);
-      setAdmin(pw);
-      toast('👩‍🏫 선생님 모드가 켜졌어요.');
-      return true;
-    } catch (err) {
-      toast(err.message, true);
-      return false;
-    } finally {
-      setBusy(null);
-    }
   }
 
   /* ===================== 게시판 제목 ===================== */
@@ -928,10 +1088,8 @@
     document.title = t;
   }
 
-  $('editTitleBtn').addEventListener('click', async () => {
-    const wasAdmin = isAdmin();
-    if (!(await ensureAdmin())) return;
-    if (!wasAdmin) loadPage(state.page);
+  async function editBoardTitle() {
+    if (!isAdmin()) return;
     const r = await dialog({
       title: '✏️ 게시판 제목 바꾸기',
       inputs: [{ name: 'title', label: '새 제목 (40자까지)', value: state.title, maxLength: 40 }],
@@ -941,7 +1099,7 @@
     if (!r) return;
     setBusy('제목을 바꾸는 중이에요...');
     try {
-      const data = await callServer('setBoardTitle', r.title, state.adminPw);
+      const data = await callServer('setBoardTitle', r.title);
       applyTitle(data.title);
       toast('제목을 바꿨어요.');
     } catch (err) {
@@ -949,7 +1107,8 @@
     } finally {
       setBusy(null);
     }
-  });
+  }
+  $('editTitleBtn').addEventListener('click', editBoardTitle);
 
   /* ===================== 목록 ===================== */
   const GRADS = [
@@ -1104,8 +1263,8 @@
         : el('div', { class: 'empty' }, [
             emptyIcon(),
             el('h3', null, '첫 번째 앱을 기다리고 있어요'),
-            el('p', null, '내가 만든 앱을 우리 반 앱스토어에 가장 먼저 올려 보세요.'),
-            el('button', { class: 'btn accent big', type: 'button', onclick: () => openForm('create') }, '＋ 앱 올리기')
+            el('p', null, canWrite() ? '내가 만든 앱을 우리 반 앱스토어에 가장 먼저 올려 보세요.' : '학생들이 앱을 올리면 여기에서 구경할 수 있어요.'),
+            canWrite() ? el('button', { class: 'btn accent big', type: 'button', onclick: () => openForm('create') }, '＋ 앱 올리기') : null
           ]));
       return;
     }
@@ -1148,16 +1307,13 @@
     for (let i = 0; i < 10; i++) grid.appendChild(skeletonCard());
     $('pager').innerHTML = '';
     try {
-      const data = await callServer('getPosts', page, state.keyword, state.adminPw);
+      const data = await callServer('getPosts', page, state.keyword);
       if (seq !== loadSeq) return;
       Object.assign(state, {
         items: data.items, total: data.total, totalPages: data.totalPages,
         page: data.page, pageSize: data.pageSize
       });
-      if (isAdmin() && !data.isAdmin) {
-        setAdmin('');
-        toast('선생님 모드가 풀렸어요. 다시 로그인해 주세요.', true);
-      }
+      if (data.role && data.role !== state.role) { state.role = data.role; applyRole(); }
       if (!state.keyword) {
         const cb = $('countBadge');
         cb.innerHTML = '';
@@ -1210,7 +1366,7 @@
       : (url ? el('a', { class: 'btn run big', href: url, target: '_blank', rel: 'noopener noreferrer' }, '열기 ↗') : null);
     const kinds = [item.hasFile ? 'HTML' : null, url ? '웹 주소' : null].filter(Boolean).join(' · ');
     const date = fmtDate(item.createdAt);
-    box.append(
+    const parts = [
       el('div', { class: 'app-head' }, [
         appIcon(item, 'lg'),
         el('div', { class: 'app-head-info' }, [
@@ -1245,10 +1401,14 @@
       ]) : null,
       el('div', { class: 'detail-sub' }, [
         isAdmin() ? el('button', { class: 'btn small', type: 'button', onclick: () => toggleHide(item) }, item.hidden ? '다시 보이기' : '숨기기') : null,
-        el('button', { class: 'btn small', type: 'button', onclick: () => startEdit(item) }, '고치기'),
-        el('button', { class: 'btn small danger', type: 'button', onclick: () => startDelete(item) }, '지우기')
+        item.canEdit ? el('button', { class: 'btn small', type: 'button', onclick: () => startEdit(item) }, '고치기') : null,
+        item.canEdit ? el('button', { class: 'btn small danger', type: 'button', onclick: () => startDelete(item) }, '지우기') : null
       ])
-    );
+    ];
+    parts.filter(Boolean).forEach((node) => {
+      if (node.classList.contains('detail-sub') && !node.children.length) return;   // 버튼이 없으면 줄도 숨김
+      box.appendChild(node);
+    });
     openModal($('detailModal'));
   }
 
@@ -1270,7 +1430,7 @@
 
   async function getCode(item) {
     if (codeCache.has(item.id)) return codeCache.get(item.id);
-    const data = await callServer('getAppCode', item.id, state.adminPw);
+    const data = await callServer('getAppCode', item.id);
     codeCache.set(item.id, data);
     return data;
   }
@@ -1358,7 +1518,7 @@
   async function toggleHide(item) {
     setBusy('바꾸는 중이에요...');
     try {
-      const r = await callServer('toggleHidden', item.id, state.adminPw);
+      const r = await callServer('toggleHidden', item.id);
       item.hidden = r.hidden;
       toast(r.hidden ? '글을 숨겼어요. 학생에게는 보이지 않아요.' : '글을 다시 보이게 했어요.');
       closeModal($('detailModal'));
@@ -1372,16 +1532,11 @@
   }
 
   async function startDelete(item) {
-    let pw = '';
-    if (!isAdmin() && !item.mine) {
-      pw = await askPin('🗑 글 지우기', '글을 쓸 때 정한 비밀번호 4자리를 입력하세요.');
-      if (pw == null) return;
-    }
     const ok = await confirmDialog('정말 지울까요?', `“${item.appTitle}” 글과 앱 파일이 지워져요. 되돌릴 수 없어요.`, '지우기', true);
     if (!ok) return;
     setBusy('지우는 중이에요...');
     try {
-      await callServer('deletePost', item.id, pw, state.adminPw);
+      await callServer('deletePost', item.id);
       codeCache.delete(item.id);
       closeModal($('detailModal'));
       toast('글을 지웠어요.');
@@ -1395,29 +1550,16 @@
     }
   }
 
-  async function startEdit(item) {
-    let pw = '';
-    if (!isAdmin() && !item.mine) {
-      pw = await askPin('✏️ 글 고치기', '글을 쓸 때 정한 비밀번호 4자리를 입력하세요.');
-      if (pw == null) return;
-    }
-    setBusy('확인하는 중이에요...');
-    try {
-      await callServer('checkPostAccess', item.id, pw, state.adminPw);
-      setBusy(null);
-      closeModal($('detailModal'));
-      openForm('edit', item, pw);
-    } catch (err) {
-      setBusy(null);
-      toast(err.message, true);
-    }
+  function startEdit(item) {
+    closeModal($('detailModal'));
+    openForm('edit', item);
   }
 
   /* ===================== 글쓰기 폼 ===================== */
   const form = {};
   function resetFormState() {
     Object.assign(form, {
-      mode: 'create', item: null, editPw: '',
+      mode: 'create', item: null,
       htmlCode: null, fileName: null,            // 새로 고른 파일
       captureHtml: null,                         // 썸네일 찍을 때 쓸 코드
       thumb: null, thumbSource: null,            // 'auto' | 'manual' | 'fallback' | 'existing'
@@ -1445,7 +1587,6 @@
       $('thumbStatus').textContent = '주소만 넣으면 화면을 자동으로 찍을 수 없어요. 기본 그림을 쓰거나 🖼 직접 그림을 올려 주세요.';
     }
   });
-  $('fPw').addEventListener('input', () => { $('fPw').value = $('fPw').value.replace(/\D/g, '').slice(0, 4); });
   $('fTitle').addEventListener('input', () => {
     if (form.thumbSource === 'fallback') setThumb(fallbackThumb($('fTitle').value || form.fileName || '앱'), 'fallback');
   });
@@ -1481,18 +1622,17 @@
       !(form.htmlCode != null || (form.mode === 'edit' && form.item && form.item.hasFile));
   }
 
-  function openForm(mode, item, editPw) {
+  function openForm(mode, item) {
+    if (!canWrite()) { toast('게스트는 앱을 볼 수만 있어요.', true); return; }
     resetFormState();
     form.mode = mode;
     form.item = item || null;
-    form.editPw = editPw || '';
     $('postForm').reset();
     $('formError').textContent = '';
     $('thumbStatus').textContent = '';
     const isEdit = mode === 'edit';
     $('formHeading').textContent = isEdit ? '앱 정보 고치기' : '앱 올리기';
     $('submitBtn').textContent = isEdit ? '저장' : '올리기';
-    $('pwRow').classList.toggle('hidden', isEdit);
     if (isEdit) {
       $('fUrl').value = item.appUrl || '';
       $('fTitle').value = item.appTitle;
@@ -1782,7 +1922,6 @@
     v.appUrl = appUrl || '';
     const hasFile = form.htmlCode != null || (isEdit && form.item.hasFile);
     if (!hasFile && !v.appUrl) return fail('html 파일이나 배포한 주소 중 하나는 꼭 넣어 주세요.');
-    if (!isEdit && !/^\d{4}$/.test($('fPw').value)) return fail('비밀번호는 숫자 4자리로 정해 주세요.', 'fPw');
 
     if (form.capturing) {
       setBusy('썸네일을 찍는 중이에요...');
@@ -1796,7 +1935,6 @@
     try {
       if (!isEdit) {
         await callServer('createPost', Object.assign({}, v, {
-          password: $('fPw').value,
           fileName: form.fileName,
           htmlCode: form.htmlCode,
           thumbDataUrl: form.thumb
@@ -1811,7 +1949,7 @@
         const payload = Object.assign({}, v);
         if (form.htmlCode != null) { payload.htmlCode = form.htmlCode; payload.fileName = form.fileName; }
         if (form.thumbSource !== 'existing' && form.thumb) payload.thumbDataUrl = form.thumb;
-        await callServer('updatePost', form.item.id, payload, form.editPw, state.adminPw);
+        await callServer('updatePost', form.item.id, payload);
         codeCache.delete(form.item.id);
         closeModal($('formModal'));
         setBusy(null);
@@ -1826,47 +1964,126 @@
     }
   });
 
-  /* ===================== 선생님 메뉴 ===================== */
-  $('adminBtn').addEventListener('click', async () => {
-    if (!isAdmin()) {
-      if (await ensureAdmin()) loadPage(state.page);
+  /* ===================== 회원 관리 (관리자) ===================== */
+  const mm = { filter: 'pending', members: [] };
+  const ROLE_LABEL = { admin: '관리자', member: '회원', guest: '게스트', pending: '승인 대기', blocked: '차단' };
+
+  async function openMembers(filter) {
+    if (!isAdmin()) return;
+    mm.filter = filter || (state.pendingCount ? 'pending' : 'all');
+    syncFilterButtons();
+    $('memberList').innerHTML = '';
+    $('memberList').appendChild(el('div', { class: 'member-empty' }, [el('div', { class: 'spinner', style: 'margin:0 auto 10px' }), '회원 목록을 불러오는 중이에요…']));
+    openModal($('membersModal'));
+    await reloadMembers();
+  }
+
+  async function reloadMembers() {
+    try {
+      const d = await callServer('listMembers');
+      mm.members = d.members;
+      setPending(d.pendingCount);
+      renderMembers();
+    } catch (err) {
+      $('memberList').innerHTML = '';
+      $('memberList').appendChild(el('div', { class: 'member-empty' }, err.message));
+    }
+  }
+
+  function syncFilterButtons() {
+    document.querySelectorAll('#membersModal [data-filter]').forEach((b) => b.classList.toggle('on', b.dataset.filter === mm.filter));
+  }
+
+  document.querySelectorAll('#membersModal [data-filter]').forEach((b) => b.addEventListener('click', () => {
+    mm.filter = b.dataset.filter;
+    syncFilterButtons();
+    renderMembers();
+  }));
+
+  function renderMembers() {
+    const box = $('memberList');
+    box.innerHTML = '';
+    const list = mm.filter === 'pending' ? mm.members.filter((m) => m.role === 'pending') : mm.members;
+    if (!list.length) {
+      box.appendChild(el('div', { class: 'member-empty' }, mm.filter === 'pending' ? '✅ 승인을 기다리는 신청이 없어요.' : '아직 회원이 없어요.'));
       return;
     }
-    const choice = await menuDialog('👩‍🏫 선생님 메뉴', [
-      { label: '✏️ 게시판 제목 바꾸기', value: 'title' },
-      { label: '🔑 관리자 비밀번호 바꾸기', value: 'pw' },
-      { label: '🚪 선생님 모드 끝내기', value: 'logout', danger: true }
-    ]);
-    if (choice === 'title') $('editTitleBtn').click();
-    else if (choice === 'pw') changeAdminPw();
-    else if (choice === 'logout') {
-      setAdmin('');
-      toast('선생님 모드를 끝냈어요.');
-      loadPage(state.page);
-    }
-  });
+    list.forEach((m) => box.appendChild(memberRow(m)));
+  }
 
-  async function changeAdminPw() {
-    const r = await dialog({
-      title: '🔑 관리자 비밀번호 바꾸기',
-      message: '학생들이 짐작하기 어려운 비밀번호로 정해 주세요.',
-      inputs: [
-        { name: 'pw1', label: '새 비밀번호 (4~30자)', type: 'password', maxLength: 30 },
-        { name: 'pw2', label: '새 비밀번호 한 번 더', type: 'password', maxLength: 30 }
-      ],
-      okText: '바꾸기',
-      validate: (v) => {
-        if (v.pw1.length < 4) return '4자 이상으로 정해 주세요.';
-        if (v.pw1 !== v.pw2) return '두 비밀번호가 서로 달라요.';
-        return '';
-      }
-    });
-    if (!r) return;
+  function memberRow(m) {
+    const [a, b] = gradOf(m.email);
+    let actions;
+    if (m.isMe || m.fixed) {
+      actions = el('span', { class: 'm-sub' }, m.isMe ? '나' : 'Code.gs 고정 관리자');
+    } else if (m.role === 'pending') {
+      actions = [
+        el('button', { class: 'btn small primary', type: 'button', onclick: () => changeRole(m, 'member') }, '회원으로 승인'),
+        el('button', { class: 'btn small', type: 'button', onclick: () => changeRole(m, 'guest') }, '게스트로 승인'),
+        el('button', { class: 'btn small danger', type: 'button', onclick: () => removeMember(m, true) }, '거절')
+      ];
+    } else {
+      const sel = el('select', { 'aria-label': m.name + ' 등급' },
+        ['admin', 'member', 'guest', 'blocked'].map((r) => {
+          const o = el('option', { value: r }, ROLE_LABEL[r]);
+          if (r === m.role) o.selected = true;
+          return o;
+        }));
+      sel.addEventListener('change', () => changeRole(m, sel.value, sel));
+      actions = [sel, el('button', { class: 'btn small danger', type: 'button', onclick: () => removeMember(m, false) }, '삭제')];
+    }
+    return el('div', { class: 'member-row' }, [
+      el('span', { class: 'app-icon md', style: `background:linear-gradient(135deg, ${a}, ${b})`, 'aria-hidden': 'true' }, firstChar(m.name)),
+      el('div', { class: 'm-info' }, [
+        el('div', { class: 'm-name' }, [
+          m.name,
+          m.kind ? el('span', { class: 'chip' }, m.kind) : null,
+          el('span', { class: 'role-chip role-' + m.role }, ROLE_LABEL[m.role] || m.role)
+        ]),
+        el('div', { class: 'm-sub' }, m.email + ' · 신청 ' + fmtDate(m.requestedAt) + (m.lastSeen ? ' · 최근 접속 ' + fmtDate(m.lastSeen) : '')),
+        m.note ? el('div', { class: 'm-note' }, '💬 ' + m.note) : null
+      ]),
+      el('div', { class: 'm-actions' }, actions)
+    ]);
+  }
+
+  async function changeRole(m, role, selectEl) {
+    if (role === 'admin' && !(await confirmDialog('관리자로 바꿀까요?', `${m.name} 님이 회원 승인, 글 숨기기·지우기 등 모든 관리를 할 수 있게 돼요.`, '바꾸기'))) {
+      if (selectEl) selectEl.value = m.role;
+      return;
+    }
+    if (role === 'blocked' && !(await confirmDialog('차단할까요?', `${m.name} 님은 게시판에 들어올 수 없게 돼요.`, '차단', true))) {
+      if (selectEl) selectEl.value = m.role;
+      return;
+    }
     setBusy('바꾸는 중이에요...');
     try {
-      await callServer('changeAdminPassword', state.adminPw, r.pw1);
-      setAdmin(r.pw1);
-      toast('관리자 비밀번호를 바꿨어요.');
+      const r = await callServer('setMemberRole', m.email, role);
+      m.role = r.role;
+      setPending(r.pendingCount);
+      toast(`${m.name} 님을 ${ROLE_LABEL[role]}(으)로 정했어요.`);
+      renderMembers();
+    } catch (err) {
+      if (selectEl) selectEl.value = m.role;
+      toast(err.message, true);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function removeMember(m, isReject) {
+    const ok = await confirmDialog(
+      isReject ? '가입 신청을 거절할까요?' : '회원을 삭제할까요?',
+      `${m.name} (${m.email}) 님의 ${isReject ? '신청' : '회원 정보'}이 지워져요. 다시 가입 신청할 수는 있어요. 아예 막으려면 '차단'을 고르세요.`,
+      isReject ? '거절' : '삭제', true);
+    if (!ok) return;
+    setBusy('지우는 중이에요...');
+    try {
+      const r = await callServer('deleteMember', m.email);
+      mm.members = mm.members.filter((x) => x.email !== m.email);
+      setPending(r.pendingCount);
+      toast(isReject ? '신청을 거절했어요.' : '회원을 삭제했어요.');
+      renderMembers();
     } catch (err) {
       toast(err.message, true);
     } finally {
@@ -1874,14 +2091,16 @@
     }
   }
 
+  $('manageBtn').addEventListener('click', () => openMembers());
+  $('mmTitleBtn').addEventListener('click', editBoardTitle);
+
   /* ===================== 시작 ===================== */
-  setAdmin(state.adminPw);
+  applyRole();
   let saved = '';
   try { saved = sessionStorage.getItem('wab_token') || ''; } catch (e) { saved = ''; }
   if (!configProblem() && setToken(saved)) {   // 새로고침해도 로그인 유지 (1시간 이내)
-    hideLogin();
     renderUser();
-    startApp();
+    checkMe();
   } else {
     document.body.classList.add('no-scroll');
   }

@@ -328,7 +328,9 @@
   /* 로그인 */
   .login-screen {
     position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; padding: 20px;
-    background: radial-gradient(circle at 15% 15%, rgba(54, 168, 255, .25), transparent 40%), radial-gradient(circle at 85% 85%, rgba(107, 92, 255, .25), transparent 45%), var(--bg);
+    background: rgba(245, 245, 247, .72);
+    -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+    overflow-y: auto;
   }
   .login-card { width: 100%; max-width: 400px; background: var(--card); border-radius: 28px; padding: 36px 28px 28px; text-align: center; box-shadow: 0 30px 80px rgba(0, 0, 0, .12); }
   .login-card .brand-logo { width: 72px; height: 72px; border-radius: 18px; margin: 0 auto 16px; box-shadow: 0 10px 24px rgba(10, 132, 255, .35); }
@@ -359,6 +361,19 @@
   .apply-info { background: var(--fill); border-radius: 14px; padding: 12px 14px; text-align: left; font-size: 14px; margin-top: -4px; word-break: break-all; }
   .apply-info div + div { margin-top: 4px; }
   .apply-info b { display: inline-block; min-width: 54px; color: var(--muted); font-weight: 600; }
+  .login-card { position: relative; }
+  .gate-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--fill); color: var(--muted); font-size: 20px; line-height: 1; }
+  .gate-close:hover { background: var(--fill-2); color: var(--ink); }
+  .gate-back { margin-top: 10px; }
+  .public-notice {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: rgba(10, 132, 255, .08); color: #0A5BC4; border-radius: 14px;
+    padding: 12px 16px; margin-bottom: 18px; font-size: 14.5px; font-weight: 600; word-break: keep-all;
+  }
+  .public-notice .grow { flex: 1 1 260px; }
+  .public-notice.warn { background: rgba(255, 149, 0, .12); color: #9A5200; }
+  .public-notice.stop { background: rgba(255, 59, 48, .1); color: #B3261E; }
+  .lock-pill { color: var(--muted); }
   .login-busy { display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
 
   /* 회원 관리 */
@@ -394,8 +409,9 @@
 </head>
 <body>
 
-<div id="loginScreen" class="login-screen" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+<div id="loginScreen" class="login-screen hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
   <div id="loginCard" class="login-card">
+    <button class="gate-close" type="button" data-gate-close aria-label="둘러보기로 돌아가기">×</button>
     <svg class="brand-logo" viewBox="0 0 34 34" aria-hidden="true">
       <defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36A8FF"/><stop offset="1" stop-color="#6B5CFF"/></linearGradient></defs>
       <rect width="34" height="34" rx="9" fill="url(#lg2)"/>
@@ -405,14 +421,16 @@
       <rect x="18.5" y="18.5" width="7.5" height="7.5" rx="3.75" fill="#fff"/>
     </svg>
     <h1 id="loginTitle">우리 반 앱스토어</h1>
-    <p>구글 계정으로 로그인하고 선생님의 승인을 받으면, 친구들이 만든 앱을 구경할 수 있어요.</p>
+    <p id="loginLead">앱을 자세히 보고 실행하려면 구글 계정으로 로그인한 뒤 가입 신청을 해 주세요. 선생님이 승인하면 쓸 수 있어요.</p>
     <div id="gsiBtn" class="gsi-box"><div class="spinner"></div></div>
     <div id="loginBusy" class="login-busy hidden"><div class="spinner"></div><span>회원 정보를 확인하는 중이에요…</span></div>
     <p id="loginError" class="login-error" role="alert"></p>
     <div class="login-foot">🔒 로그인 정보는 우리 반 게시판에서만 쓰여요.</div>
+    <button class="btn gate-back" type="button" data-gate-close>둘러보기로 돌아가기</button>
   </div>
 
   <div id="signupCard" class="login-card hidden">
+    <button class="gate-close" type="button" data-gate-close aria-label="둘러보기로 돌아가기">×</button>
     <div class="gate-icon" aria-hidden="true">📝</div>
     <h1>가입 신청</h1>
     <p>선생님이 확인하고 승인하면 게시판을 쓸 수 있어요.</p>
@@ -445,6 +463,7 @@
   </div>
 
   <div id="waitCard" class="login-card hidden">
+    <button class="gate-close" type="button" data-gate-close aria-label="둘러보기로 돌아가기">×</button>
     <div class="gate-icon" id="waitIcon" aria-hidden="true">⏳</div>
     <h1 id="waitTitle">승인을 기다리고 있어요</h1>
     <p id="waitMsg">선생님이 가입 신청을 확인하면 게시판을 쓸 수 있어요.</p>
@@ -486,6 +505,7 @@
     </form>
     <button id="writeBtn" class="btn accent" type="button">＋ 앱 올리기</button>
     <button id="manageBtn" class="btn small hidden" type="button">회원 관리 <span id="pendingDot" class="count-dot hidden">0</span></button>
+    <button id="loginBtn" class="btn small primary" type="button">로그인 · 가입</button>
     <div id="userBox" class="user-box hidden">
       <span id="userAvatar"></span>
       <span id="userName" class="user-name"></span>
@@ -495,6 +515,7 @@
 </header>
 
 <main>
+  <div id="publicNotice" class="public-notice hidden" role="status"></div>
   <div class="section-head">
     <h2 id="sectionTitle">모든 앱</h2>
     <div id="resultInfo" class="result-info"></div>
@@ -707,6 +728,7 @@
   /* ===================== 등급 ===================== */
   const isAdmin = () => state.role === 'admin';
   const canWrite = () => state.role === 'admin' || state.role === 'member';
+  const isMemberView = () => ['admin', 'member', 'guest'].indexOf(state.role) >= 0;
 
   function applyRole() {
     $('writeBtn').classList.toggle('hidden', !canWrite());
@@ -717,6 +739,36 @@
     badge.classList.toggle('guest', state.role === 'guest');
     badge.textContent = isAdmin() ? '관리자' : (state.role === 'guest' ? '게스트' : '');
     badge.title = state.role === 'guest' ? '게스트는 앱을 볼 수만 있어요' : '';
+    $('loginBtn').classList.toggle('hidden', !!(window.__authUser && window.__authUser()));
+    $('searchInput').placeholder = isMemberView() ? '앱 제목이나 만든 사람 검색' : '앱 제목 검색';
+    renderNotice();
+  }
+
+  /** 둘러보기 중일 때 위쪽 안내 줄 */
+  function renderNotice() {
+    const box = $('publicNotice');
+    box.innerHTML = '';
+    box.className = 'public-notice';
+    if (isMemberView()) { box.classList.add('hidden'); return; }
+    const loggedIn = !!(window.__authUser && window.__authUser());
+    const me = state.me;
+    let text, btn, cls = '';
+    if (!loggedIn) {
+      text = '👀 지금은 둘러보기 중이에요. 앱을 자세히 보고 실행하려면 로그인한 뒤 가입 신청을 해 주세요.';
+      btn = '로그인 · 가입 신청';
+    } else if (!me) {
+      text = '📝 가입 신청을 하면, 선생님이 승인한 뒤 앱을 자세히 보고 실행할 수 있어요.';
+      btn = '가입 신청하기';
+    } else if (me.role === 'pending') {
+      text = '⏳ 가입 승인을 기다리고 있어요. 선생님이 승인하면 앱을 자세히 볼 수 있어요.';
+      btn = '승인됐는지 확인하기'; cls = 'warn';
+    } else {
+      text = '🚫 이 계정으로는 앱을 자세히 볼 수 없어요. 궁금한 점은 선생님께 문의해 주세요.';
+      cls = 'stop';
+    }
+    if (cls) box.classList.add(cls);
+    box.append(el('span', { class: 'grow' }, text));
+    if (btn) box.append(el('button', { class: 'btn small primary', type: 'button', onclick: openGateForState }, btn));
   }
 
   function setPending(n) {
@@ -761,6 +813,8 @@
     return true;
   }
 
+  window.__authUser = () => auth.user;
+
   function renderUser() {
     const u = auth.user;
     $('userBox').classList.toggle('hidden', !u);
@@ -785,17 +839,39 @@
     $('gsiBtn').classList.toggle('hidden', on);
   }
 
-  function showLogin(message) {
-    setToken('');
-    renderUser();
-    state.role = '';
-    applyRole();
+  /** 로그인 창 열기 (닫으면 둘러보기로 돌아가요) */
+  function openLoginGate(message) {
     setLoginBusy(false);
     $('loginError').textContent = message || '';
     showGate('loginCard');
-
-    document.body.classList.add('no-scroll');
     try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.prompt(); } catch (e) { /* 무시 */ }
+  }
+
+  /** 지금 상태에 맞는 창 열기: 로그인 전 → 로그인, 미가입 → 신청서, 대기·차단 → 대기 화면 */
+  function openGateForState(message) {
+    if (typeof message !== 'string') message = '';
+    if (!auth.user) return openLoginGate(message);
+    if (!state.me) return openSignup();
+    if (state.me.role === 'pending' || state.me.role === 'blocked') return openWait(state.me);
+    return null;
+  }
+
+  /** 로그인이 끝났거나 풀렸을 때: 둘러보기 화면으로 */
+  function enterPublic() {
+    const wasMember = isMemberView();
+    state.role = '';
+    closeAllModals();
+    applyRole();
+    if (wasMember || !state.items.length) loadPage(1);
+  }
+
+  function showLogin(message) {
+    setToken('');
+    renderUser();
+    state.me = null;
+    auth.started = false;
+    enterPublic();
+    openLoginGate(message);
   }
 
   function hideLogin() {
@@ -809,28 +885,36 @@
       return;
     }
     renderUser();
-    checkMe();
+    applyRole();
+    checkMe({ busy: true, openGate: true });
   }
 
-  /** 내 등급을 확인하고 알맞은 화면을 보여줌 */
-  async function checkMe(quiet) {
-    if (!quiet) { showGate('loginCard'); setLoginBusy(true); $('loginError').textContent = ''; }
+  /**
+   * 내 등급을 확인하고 알맞은 화면을 보여줌
+   *  opts.busy: 로그인 창에 '확인하는 중' 표시 / opts.openGate: 회원이 아니면 신청서·대기 창 띄우기
+   */
+  async function checkMe(opts) {
+    opts = opts || {};
+    if (opts.busy) { showGate('loginCard'); setLoginBusy(true); $('loginError').textContent = ''; }
     let d;
     try {
       d = await callServer('me');
     } catch (err) {
       setLoginBusy(false);
-      if (auth.token) { showGate('loginCard'); $('loginError').textContent = err.message; }
+      if (auth.token && opts.openGate) { showGate('loginCard'); $('loginError').textContent = err.message; }
+      if (!isMemberView() && !state.items.length) loadPage(1);
       return null;
     }
     setLoginBusy(false);
     state.me = d.member;
     applyTitle(d.title);
     const m = d.member;
-    if (!m) {
-      openSignup();
-    } else if (m.role === 'pending' || m.role === 'blocked') {
-      openWait(m);
+    if (!m || m.role === 'pending' || m.role === 'blocked') {
+      if (isMemberView()) enterPublic();
+      else if (!state.items.length) loadPage(1);
+      applyRole();
+      if (opts.openGate) openGateForState();
+      else hideLogin();
     } else {
       const firstTime = !auth.started;
       state.role = m.role;
@@ -896,8 +980,9 @@
     try {
       const m = await callServer('signup', { name, kind: kindEl.value, note });
       state.me = m;
+      applyRole();
       if (m.role === 'pending' || m.role === 'blocked') openWait(m);
-      else checkMe();
+      else checkMe({ openGate: true });
     } catch (ex) {
       err.textContent = ex.message;
     } finally {
@@ -908,7 +993,7 @@
 
   $('waitCheckBtn').addEventListener('click', async () => {
     $('waitCheckBtn').disabled = true;
-    const m = await checkMe(true);
+    const m = await checkMe({ openGate: true });
     $('waitCheckBtn').disabled = false;
     if (m && m.role === 'pending') $('waitError').textContent = '아직 승인 전이에요. 조금만 기다려 주세요.';
   });
@@ -943,20 +1028,25 @@
     google.accounts.id.renderButton($('gsiBtn'), {
       theme: 'filled_blue', size: 'large', shape: 'pill', text: 'signin_with', locale: 'ko', width: 280
     });
-    if (!auth.token) google.accounts.id.prompt();
   }
 
   function doLogout() {
     try { google.accounts.id.disableAutoSelect(); } catch (e) { /* 무시 */ }
     codeCache.clear();
-    state.items = [];
+    setToken('');
+    renderUser();
     state.me = null;
     auth.started = false;
+    hideLogin();
+    const wasMember = isMemberView();
+    state.role = '';
     closeAllModals();
-    $('grid').innerHTML = '';
-    $('pager').innerHTML = '';
-    showLogin('로그아웃했어요.');
+    applyRole();
+    if (wasMember) loadPage(1);
+    toast('로그아웃했어요. 둘러보기 화면으로 돌아왔어요.');
   }
+  document.querySelectorAll('[data-gate-close]').forEach((b) => b.addEventListener('click', hideLogin));
+  $('loginBtn').addEventListener('click', () => openGateForState());
   $('logoutBtn').addEventListener('click', doLogout);
   document.querySelectorAll('[data-logout]').forEach((b) => b.addEventListener('click', doLogout));
 
@@ -985,8 +1075,31 @@
     if (r && r.ok) return r.data;
     const msg = (r && r.message) || '알 수 없는 문제가 생겼어요.';
     if (r && r.code === 'AUTH') { showLogin(msg); throw new Error(msg); }
-    if (r && r.code === 'ACCESS' && fn !== 'me') { closeAllModals(); checkMe(); }
+    if (r && r.code === 'ACCESS' && fn !== 'me') { closeAllModals(); checkMe({ openGate: true }); }
     throw new Error(msg);
+  }
+
+  /** 로그인 없이 부르는 둘러보기용 서버 호출 */
+  async function callPublic(fn, ...args) {
+    const problem = configProblem();
+    if (problem) throw new Error(problem);
+    let r;
+    try {
+      const res = await fetch(CFG.API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: fn, args: args }),
+        redirect: 'follow'
+      });
+      r = await res.json();
+    } catch (err) {
+      console.error(err);
+      throw new Error('서버와 연결하지 못했어요. 인터넷 연결을 확인하고 다시 해 보세요.');
+    }
+    if (r && r.ok) return r.data;
+    const e = new Error((r && r.message) || '알 수 없는 문제가 생겼어요.');
+    e.code = r && r.code;
+    throw e;
   }
 
   /* ===================== 모달 공통 ===================== */
@@ -1012,6 +1125,7 @@
     else closeModal(m);
   }
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('loginScreen').classList.contains('hidden') && !modalStack.length) { hideLogin(); return; }
     if (e.key === 'Escape' && modalStack.length && !state.busy) {
       requestClose(modalStack[modalStack.length - 1]);
     }
@@ -1172,7 +1286,7 @@
   }
 
   function cardNode(item) {
-    const url = safeUrl(item.appUrl);
+    const url = safeUrl(item.appUrl) || (item.hasUrl ? 'locked' : '');
     const hasTags = isNew(item) || item.mine || item.hasFile || url;
     return el('button', {
       type: 'button',
@@ -1189,7 +1303,7 @@
           el('h3', { class: 'card-title', title: item.appTitle }, item.appTitle),
           el('p', { class: 'card-author' }, item.author)
         ]),
-        el('span', { class: 'open-pill' }, '열기')
+        el('span', { class: 'open-pill' + (item.locked ? ' lock-pill' : '') }, item.locked ? '🔒 열기' : '열기')
       ]),
       el('p', { class: 'card-desc' }, item.description),
       el('div', { class: 'card-foot' }, [
@@ -1223,7 +1337,7 @@
             el('div', { class: 't' }, item.appTitle),
             el('div', { class: 's' }, item.author)
           ]),
-          el('span', { class: 'get-pill' }, '열기')
+          el('span', { class: 'get-pill' }, item.locked ? '🔒 열기' : '열기')
         ])
       ]),
       el('div', { class: 'window', 'aria-hidden': 'true' }, [
@@ -1263,7 +1377,7 @@
         : el('div', { class: 'empty' }, [
             emptyIcon(),
             el('h3', null, '첫 번째 앱을 기다리고 있어요'),
-            el('p', null, canWrite() ? '내가 만든 앱을 우리 반 앱스토어에 가장 먼저 올려 보세요.' : '학생들이 앱을 올리면 여기에서 구경할 수 있어요.'),
+            el('p', null, canWrite() ? '내가 만든 앱을 우리 반 앱스토어에 가장 먼저 올려 보세요.' : '학생들이 앱을 올리면 여기에서 볼 수 있어요.'),
             canWrite() ? el('button', { class: 'btn accent big', type: 'button', onclick: () => openForm('create') }, '＋ 앱 올리기') : null
           ]));
       return;
@@ -1307,8 +1421,11 @@
     for (let i = 0; i < 10; i++) grid.appendChild(skeletonCard());
     $('pager').innerHTML = '';
     try {
-      const data = await callServer('getPosts', page, state.keyword);
+      const data = isMemberView()
+        ? await callServer('getPosts', page, state.keyword)
+        : await callPublic('publicPosts', page, state.keyword);
       if (seq !== loadSeq) return;
+      if (data.title) applyTitle(data.title);
       Object.assign(state, {
         items: data.items, total: data.total, totalPages: data.totalPages,
         page: data.page, pageSize: data.pageSize
@@ -1328,6 +1445,15 @@
       if (seq !== loadSeq) return;
       $('resultInfo').innerHTML = '';
       grid.innerHTML = '';
+      if (err.code === 'AUTH') {   // 둘러보기를 꺼 둔 경우
+        grid.appendChild(el('div', { class: 'empty' }, [
+          emptyIcon(),
+          el('h3', null, '회원만 볼 수 있는 게시판이에요'),
+          el('p', null, '로그인한 뒤 가입 신청을 해 주세요.'),
+          el('button', { class: 'btn primary', type: 'button', onclick: () => openGateForState() }, '로그인 · 가입')
+        ]));
+        return;
+      }
       grid.appendChild(el('div', { class: 'empty error' }, [
         emptyIcon(),
         el('h3', null, '앱을 불러오지 못했어요'),
@@ -1356,6 +1482,10 @@
   let detailItem = null;
 
   function openDetail(item) {
+    if (item.locked || !isMemberView()) {   // 둘러보기 중에는 로그인·가입 안내
+      openGateForState();
+      return;
+    }
     detailItem = item;
     const box = $('detailContent');
     box.innerHTML = '';
@@ -2095,14 +2225,17 @@
   $('mmTitleBtn').addEventListener('click', editBoardTitle);
 
   /* ===================== 시작 ===================== */
-  applyRole();
   let saved = '';
   try { saved = sessionStorage.getItem('wab_token') || ''; } catch (e) { saved = ''; }
   if (!configProblem() && setToken(saved)) {   // 새로고침해도 로그인 유지 (1시간 이내)
     renderUser();
-    checkMe();
+    applyRole();
+    checkMe({ openGate: false });            // 회원이면 바로 전체 화면, 아니면 둘러보기
   } else {
-    document.body.classList.add('no-scroll');
+    applyRole();
+    loadPage(1);                             // 로그인 전: 둘러보기
+    const problem = configProblem();
+    if (problem) toast('⚙️ ' + problem, true);
   }
   initGoogleLogin(0);
 })();
